@@ -1,0 +1,16 @@
+{
+  "name": "ფრენბურთის მწვრთნელი",
+  "short_name": "ფრენბურთი",
+  "description": "5-1 ტაქტიკა 3D-ში, მატჩის აღრიცხვა და სტატისტიკა",
+  "lang": "ka",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#141d30",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

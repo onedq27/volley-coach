@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="ball"><circle cx="256" cy="256" r="196"/></clipPath>
+    <clipPath id="left"><path d="M262 40 Q196 160 236 286 Q170 345 80 318 L20 318 L20 40 Z"/></clipPath>
+    <clipPath id="bottom"><path d="M60 300 Q170 352 236 286 Q345 300 470 228 L500 500 L20 500 Z"/></clipPath>
+    <radialGradient id="shade" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.32"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0b1220"/>
+  <ellipse cx="256" cy="468" rx="140" ry="12" fill="#000" opacity="0.45"/>
+  <g clip-path="url(#ball)">
+    <rect width="512" height="512" fill="#f3f4f6"/>
+    <!-- ზედა მარჯვენა პანელი -->
+    <path d="M250 62 Q380 60 462 170" fill="none" stroke="#f6a021" stroke-width="40"/>
+    <!-- მარჯვენა პანელი: ლურჯი / ნარინჯისფერი / ლურჯი -->
+    <g fill="none" stroke-width="66">
+      <path d="M200 108 Q350 88 480 168" stroke="#2c2f8f"/>
+      <path d="M200 172 Q350 152 480 230" stroke="#f6a021"/>
+      <path d="M200 236 Q350 218 480 290" stroke="#2c2f8f"/>
+    </g>
+    <!-- მარცხენა პანელი -->
+    <g clip-path="url(#left)">
+      <rect width="512" height="512" fill="#2c2f8f"/>
+      <path d="M190 30 Q96 190 190 350" fill="none" stroke="#f6a021" stroke-width="72"/>
+    </g>
+    <!-- ქვედა პანელი: თეთრი, ნარინჯისფერი ზოლით -->
+    <g clip-path="url(#bottom)">
+      <rect width="512" height="512" fill="#f3f4f6"/>
+      <path d="M150 470 Q300 430 372 262" fill="none" stroke="#f6a021" stroke-width="62"/>
+    </g>
+    <!-- ნაკერები -->
+    <g fill="none" stroke="#1a1c5c" stroke-opacity="0.35" stroke-width="3">
+      <path d="M262 40 Q196 160 236 286 Q170 345 60 300"/>
+      <path d="M236 286 Q345 300 470 228"/>
+    </g>
+    <rect width="512" height="512" fill="url(#shade)"/>
+  </g>
+</svg>
