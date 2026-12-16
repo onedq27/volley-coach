@@ -22,7 +22,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
   e.respondWith(
-    fetch(req)
+    // გვერდი ყოველთვის სერვერიდან, ბრაუზერის ქეშის გვერდის ავლით — თორემ ძველი ვერსია 10 წუთამდე რჩება
+    (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-store' }) : fetch(req))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone()
