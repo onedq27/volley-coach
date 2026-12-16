@@ -22,51 +22,76 @@ export function TeamScreen() {
   }
 
   const sorted = [...s.players].sort((a, b) => a.number - b.number)
-  const teams = [{ id: s.teamId, name: s.teamName }, ...s.others].sort((a, b) => a.name.localeCompare(b.name, 'ka'))
-  const [newTeam, setNewTeam] = useState('')
+  const teams = [
+    { id: s.teamId, name: s.teamName, players: s.players.length, matches: s.matches.length },
+    ...s.others.map((t) => ({ id: t.id, name: t.name, players: t.players.length, matches: t.matches.length })),
+  ].sort((a, b) => a.name.localeCompare(b.name, 'ka'))
+  /** ახალი გუნდის სახელი; null — ფორმა დახურულია */
+  const [newTeam, setNewTeam] = useState<string | null>(null)
+  const createTeam = () => {
+    if (!newTeam?.trim()) return
+    s.addTeam(newTeam.trim())
+    setNewTeam(null)
+  }
 
   return (
     <div className="page">
       <section className="card">
         <h2>გუნდები</h2>
-        <div className="row">
-          {teams.map((t) => (
-            <button key={t.id} className={t.id === s.teamId ? 'btn active' : 'btn'} onClick={() => s.switchTeam(t.id)}>
-              {t.name}
+        <div className="teams">
+          {teams.map((t) =>
+            t.id === s.teamId ? (
+              <div key={t.id} className="team-card current">
+                <span className="badge">✓ არჩეული</span>
+                <input aria-label="გუნდის სახელი" value={s.teamName} onChange={(e) => s.renameTeam(e.target.value)} />
+                <small>
+                  {t.players} მოთამაშე · {t.matches} მატჩი
+                </small>
+                <button
+                  className="btn danger trash"
+                  aria-label="გუნდის წაშლა"
+                  title="გუნდის წაშლა"
+                  onClick={() => {
+                    if (confirm(`წავშალო გუნდი „${s.teamName}"? წაიშლება მისი მოთამაშეები, ${s.matches.length} მატჩი და სტატისტიკა.`)) s.deleteTeam()
+                  }}
+                >
+                  🗑
+                </button>
+              </div>
+            ) : (
+              <button key={t.id} className="team-card" onClick={() => s.switchTeam(t.id)}>
+                <b>{t.name}</b>
+                <small>
+                  {t.players} მოთამაშე · {t.matches} მატჩი
+                </small>
+              </button>
+            ),
+          )}
+          {newTeam === null ? (
+            <button className="team-card add" onClick={() => setNewTeam('')}>
+              <b>＋ ახალი გუნდი</b>
             </button>
-          ))}
+          ) : (
+            <div className="team-card add open">
+              <input
+                autoFocus
+                placeholder="ახალი გუნდის სახელი"
+                value={newTeam}
+                onChange={(e) => setNewTeam(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && createTeam()}
+              />
+              <div className="row" style={{ margin: 0 }}>
+                <button className="btn primary" disabled={newTeam.trim() === ''} onClick={createTeam}>
+                  შექმნა
+                </button>
+                <button className="btn" onClick={() => setNewTeam(null)}>
+                  გაუქმება
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-        <label className="field" style={{ marginTop: 12 }}>
-          <span>არჩეული გუნდის სახელი</span>
-          <div className="row" style={{ margin: 0 }}>
-            <input value={s.teamName} onChange={(e) => s.renameTeam(e.target.value)} style={{ flex: 1 }} />
-            <button
-              className="btn danger trash"
-              aria-label="გუნდის წაშლა"
-              title="გუნდის წაშლა"
-              onClick={() => {
-                if (confirm(`წავშალო გუნდი „${s.teamName}"? წაიშლება მისი მოთამაშეები, ${s.matches.length} მატჩი და სტატისტიკა.`)) s.deleteTeam()
-              }}
-            >
-              🗑
-            </button>
-          </div>
-        </label>
-        <h3>ახალი გუნდი</h3>
-        <div className="row">
-          <input placeholder="გუნდის სახელი" value={newTeam} onChange={(e) => setNewTeam(e.target.value)} style={{ flex: 1 }} />
-          <button
-            className="btn primary"
-            disabled={newTeam.trim() === ''}
-            onClick={() => {
-              s.addTeam(newTeam.trim())
-              setNewTeam('')
-            }}
-          >
-            დამატება
-          </button>
-        </div>
-        <p className="hint">თითო გუნდს თავისი მოთამაშეები, მატჩები და სტატისტიკა აქვს. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>
+        <p className="hint">არჩეული გუნდის სახელს პირდაპირ ბარათში ცვლი. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>
       </section>
 
       <section className="card">
