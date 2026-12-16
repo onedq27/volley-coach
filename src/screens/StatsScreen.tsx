@@ -3,7 +3,7 @@ import { computeMatch } from '../domain/match'
 import { attackEfficiency, computeStats, receptionAverage, serveTotal, type PlayerStats, mergeStats, statsToCsv } from '../domain/stats'
 import { ROLE_COLOR } from '../i18n/ka'
 import { useStore } from '../store/store'
-import { TeamPicker } from './TeamPicker'
+import { NoTeam, TeamPicker } from './TeamPicker'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
 
@@ -85,6 +85,7 @@ export function StatsScreen() {
   const players = useStore((s) => s.players)
   const matches = useStore((s) => s.matches)
   const teamName = useStore((s) => s.teamName)
+  const teamId = useStore((s) => s.teamId)
   /** null — მატჩების სია; 'all' — სრული სტატისტიკა; სხვა — ერთი მატჩის id */
   const [view, setView] = useState<string | null>(null)
   const [setIdx, setSetIdx] = useState<number | 'all'>('all')
@@ -115,6 +116,8 @@ export function StatsScreen() {
     setView(v)
     setSetIdx('all')
   }
+
+  if (!teamId) return <NoTeam title="სტატისტიკა" />
 
   if (matches.length === 0) {
     return (

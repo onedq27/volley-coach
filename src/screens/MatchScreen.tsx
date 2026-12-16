@@ -9,7 +9,7 @@ import { Court2D } from '../scene/Court2D'
 import { buildFigures } from '../scene/figures'
 import type { Mode } from '../scene/playback'
 import { useStore } from '../store/store'
-import { TeamPicker } from './TeamPicker'
+import { NoTeam, TeamPicker } from './TeamPicker'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
 
@@ -24,6 +24,8 @@ function MatchList() {
   const s = useStore()
   const [opponent, setOpponent] = useState('')
   const ready = SLOTS.every((slot) => s.lineup[slot])
+
+  if (!s.teamId) return <NoTeam title="მატჩი" />
 
   return (
     <div className="page">

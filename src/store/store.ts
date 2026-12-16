@@ -82,12 +82,13 @@ const unpack = (t: SavedTeam) => ({
 export const useStore = create<State>()(
   persist(
     (set) => ({
-      teamId: 'main',
-      teamName: 'ჩემი გუნდი',
+      // '' — გუნდი ჯერ არ შექმნილა (ან ყველა წაიშალა)
+      teamId: '',
+      teamName: '',
       others: [],
       addTeam: (name) =>
         set((s) => ({
-          others: [...s.others, pack(s)],
+          others: s.teamId ? [...s.others, pack(s)] : s.others,
           teamId: uid(),
           teamName: name,
           players: [],
@@ -107,7 +108,7 @@ export const useStore = create<State>()(
         set((s) => {
           const [next, ...rest] = s.others
           if (next) return { ...unpack(next), others: rest }
-          return { teamId: uid(), teamName: 'ჩემი გუნდი', players: [], lineup: {}, liberoId: undefined, matches: [], activeMatchId: undefined }
+          return { teamId: '', teamName: '', players: [], lineup: {}, liberoId: undefined, matches: [], activeMatchId: undefined }
         }),
 
       players: [],
@@ -177,6 +178,18 @@ export const useStore = create<State>()(
           matches: s.matches.map((m) => (m.id === matchId ? { ...m, events: m.events.slice(0, -1) } : m)),
         })),
     }),
-    { name: 'volley-coach-v1' },
+    {
+      name: 'volley-coach-v1',
+      // ძველი ვერსიის მონაცემები (გუნდების გარეშე): არსებული მოთამაშეები და მატჩები ხდება გუნდი „ჩემი გუნდი"
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>
+        const merged = { ...current, ...p }
+        if (!p.teamId && ((p.players?.length ?? 0) > 0 || (p.matches?.length ?? 0) > 0)) {
+          merged.teamId = 'main'
+          merged.teamName = 'ჩემი გუნდი'
+        }
+        return merged
+      },
+    },
   ),
 )

@@ -50,8 +50,9 @@ export function TeamScreen() {
   }
 
   const sorted = [...s.players].sort((a, b) => a.number - b.number)
+  const noTeam = s.teamId === ''
   const teams = [
-    { id: s.teamId, name: s.teamName, players: s.players.length, matches: s.matches.length },
+    ...(noTeam ? [] : [{ id: s.teamId, name: s.teamName, players: s.players.length, matches: s.matches.length }]),
     ...s.others.map((t) => ({ id: t.id, name: t.name, players: t.players.length, matches: t.matches.length })),
   ].sort((a, b) => a.name.localeCompare(b.name, 'ka'))
   /** ახალი გუნდის სახელი; null — ფორმა დახურულია */
@@ -65,7 +66,8 @@ export function TeamScreen() {
   return (
     <div className="page">
       <section className="card">
-        <h2>გუნდები</h2>
+        <h2>{noTeam ? 'შექმენი გუნდი' : 'გუნდები'}</h2>
+        {noTeam && <p className="hint" style={{ margin: '0 0 12px' }}>ჯერ გუნდი არ გყავს. დაარქვი სახელი და შემდეგ დაამატე მოთამაშეები.</p>}
         <div className="teams">
           {teams.map((t) =>
             t.id === s.teamId ? (
@@ -93,7 +95,7 @@ export function TeamScreen() {
               </button>
             ),
           )}
-          {newTeam === null ? (
+          {newTeam === null && !noTeam ? (
             <button className="team-card add" onClick={() => setNewTeam('')}>
               <b>＋ ახალი გუნდი</b>
             </button>
@@ -102,23 +104,27 @@ export function TeamScreen() {
               <input
                 autoFocus
                 placeholder="ახალი გუნდის სახელი"
-                value={newTeam}
+                value={newTeam ?? ''}
                 onChange={(e) => setNewTeam(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && createTeam()}
               />
               <div className="row" style={{ margin: 0 }}>
-                <button className="btn primary" disabled={newTeam.trim() === ''} onClick={createTeam}>
+                <button className="btn primary" disabled={!newTeam?.trim()} onClick={createTeam}>
                   შექმნა
                 </button>
-                <button className="btn" onClick={() => setNewTeam(null)}>
-                  გაუქმება
-                </button>
+                {!noTeam && (
+                  <button className="btn" onClick={() => setNewTeam(null)}>
+                    გაუქმება
+                  </button>
+                )}
               </div>
             </div>
           )}
         </div>
-        <p className="hint">არჩეული გუნდის სახელს პირდაპირ ბარათში ცვლი. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>
+        {!noTeam && <p className="hint">არჩეული გუნდის სახელს პირდაპირ ბარათში ცვლი. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>}
       </section>
+      {!noTeam && (
+        <>
 
       <section className="card">
         <h2>მოთამაშეები — {s.teamName}</h2>
@@ -254,6 +260,8 @@ export function TeamScreen() {
           </label>
         </div>
       </section>
+        </>
+      )}
     </div>
   )
 }

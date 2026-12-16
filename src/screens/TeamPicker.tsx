@@ -24,3 +24,15 @@ export function TeamPicker() {
     </label>
   )
 }
+
+/** გუნდი ჯერ არ არსებობს — მატჩი და სტატისტიკა მის გარეშე ვერ იმუშავებს. */
+export function NoTeam({ title }: { title: string }) {
+  return (
+    <div className="page">
+      <section className="card">
+        <h2>{title}</h2>
+        <p className="hint">ჯერ გუნდი არ გყავს. შექმენი „გუნდი" ტაბში.</p>
+      </section>
+    </div>
+  )
+}
