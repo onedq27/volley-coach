@@ -947,3 +947,99 @@ select {
     height: calc(100% - 56px);
   }
 }
+
+/* მატჩის სათაური: ანგარიშის დაფა */
+.board {
+  flex: 1;
+  min-width: 0;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+.board .side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 12px;
+  background: #0f1728;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+.board .side.serving {
+  border-color: var(--accent);
+  background: rgba(246, 160, 33, 0.12);
+}
+.board .side span {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board .side.serving span {
+  color: var(--text);
+}
+.board .side b {
+  font-size: 30px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.board .mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+.board .mid b {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.board .mid span {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.court2d {
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+}
+@media (max-width: 860px) {
+  .wide-only {
+    display: none;
+  }
+  .match-head {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .match-head > .btn.small {
+    min-width: 40px;
+    min-height: 44px;
+    font-size: 18px;
+  }
+  .board .side {
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  .board .side b {
+    font-size: 26px;
+  }
+  .board .side span {
+    font-size: 12px;
+  }
+  .court2d {
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+  }
+  .split.live {
+    --bh: clamp(44px, 6.6dvh, 64px);
+  }
+}

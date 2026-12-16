@@ -96,22 +96,42 @@ function ActiveMatch({ match }: { match: Match }) {
   const state = useMemo(() => computeMatch(match.events), [match.events])
   const byId = useMemo(() => new Map(s.players.map((p) => [p.id, p])), [s.players])
 
+  const cur = state.current
   const header = (
     <div className="match-head">
       <button className="btn small" onClick={() => s.setActiveMatch(undefined)}>
-        ← მატჩები
+        ←<span className="wide-only"> მატჩები</span>
       </button>
-      <div className="sets">
-        <b>ჩვენ {state.setsWon.us} : {state.setsWon.them} {match.opponent}</b>
-        <span className="muted">
-          {state.sets
-            .filter((x) => x.finished)
-            .map((x) => `${x.us}:${x.them}`)
-            .join('  ')}
-        </span>
-      </div>
+      {cur ? (
+        <div className="board">
+          <div className={cur.weServe ? 'side serving' : 'side'}>
+            <span>{cur.weServe && '🏐 '}ჩვენ</span>
+            <b>{cur.us}</b>
+          </div>
+          <div className="mid">
+            <b>
+              {state.setsWon.us} : {state.setsWon.them}
+            </b>
+            <span>სეტი {cur.index + 1}</span>
+          </div>
+          <div className={!cur.weServe ? 'side serving' : 'side'}>
+            <b>{cur.them}</b>
+            <span>{match.opponent}{!cur.weServe && ' 🏐'}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="sets">
+          <b>ჩვენ {state.setsWon.us} : {state.setsWon.them} {match.opponent}</b>
+          <span className="muted">
+            {state.sets
+              .filter((x) => x.finished)
+              .map((x) => `${x.us}:${x.them}`)
+              .join('  ')}
+          </span>
+        </div>
+      )}
       <button className="btn small" disabled={match.events.length === 0} onClick={() => s.undo(match.id)}>
-        ↶ გაუქმება
+        ↶<span className="wide-only"> გაუქმება</span>
       </button>
     </div>
   )
@@ -265,7 +285,6 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
     player: byId.get(slot === lib ? set.liberoId! : set.slots[slot]),
   }))
   const serverId = currentServerId(set)
-  const server = byId.get(serverId)
 
   /**
    * მატჩში იხატება მხოლოდ ვინ სად დგას — ანიმაციის გარეშე. წყობა ავტომატურად მიჰყვება ჩანაწერებს:
@@ -352,22 +371,6 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
     <div className="split live">
       <div className="stage flat">
         <Court2D figures={figures} zoneOf={(key) => zoneOfSlot(key as Slot, set.setterZone)} />
-        <div className="stage-badge">
-          {mode === 'serve' ? `მოწოდება: ${server ? `${server.number} ${server.name}` : '?'}` : `მოწოდება: ${match.opponent}`}
-        </div>
-        <div className="stage-score">
-          <div className="score">
-            <div className={set.weServe ? 'side serving' : 'side'}>
-              <span>ჩვენ</span>
-              <b>{set.us}</b>
-            </div>
-            <div className="mid">სეტი {set.index + 1}</div>
-            <div className={!set.weServe ? 'side serving' : 'side'}>
-              <span>{match.opponent}</span>
-              <b>{set.them}</b>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="panel">
