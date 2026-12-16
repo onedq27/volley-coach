@@ -354,7 +354,7 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
   )
 
   return (
-    <div className="split">
+    <div className="split live">
       <div className="stage">
         <CourtScene
           figures={figures}

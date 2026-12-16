@@ -852,3 +852,26 @@ select {
   flex-wrap: wrap;
   gap: 8px 14px;
 }
+
+/* ტელეფონი, მატჩი: ღილაკები ქვემოთაა მიბჯენილი, მოედანი იკავებს მთელ დარჩენილ სიმაღლეს */
+@media (max-width: 860px) {
+  .split.live {
+    display: flex;
+    flex-direction: column;
+  }
+  .split.live .stage {
+    flex: 1 1 0;
+    min-height: 170px;
+  }
+  .split.live .panel {
+    flex: 0 0 auto;
+    min-height: 392px;
+    max-height: calc(100% - 170px);
+  }
+}
+/* დაყენებული აპი: ზედა მენიუ სტატუსის ზოლის ქვემოთ */
+@media (display-mode: standalone) and (max-width: 860px) {
+  .tabs {
+    padding-top: max(env(safe-area-inset-top), 34px);
+  }
+}
