@@ -1161,3 +1161,23 @@ select {
     font-size: 13px;
   }
 }
+
+/* მატჩების სია: მთელი ბარათი იხსნება, გვერდით ნაგვის ურნა */
+.pick-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pick-row .pick {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+}
+.btn.trash {
+  flex: none;
+  width: 48px;
+  padding: 0;
+  font-size: 19px;
+  border-radius: 12px;
+}

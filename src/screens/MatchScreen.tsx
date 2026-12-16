@@ -55,36 +55,36 @@ function MatchList() {
       {s.matches.length > 0 && (
         <section className="card">
           <h2>მატჩები</h2>
-          <ul className="list">
-            {s.matches.map((m) => {
-              const st = computeMatch(m.events)
-              return (
-                <li key={m.id}>
+          {s.matches.map((m) => {
+            const st = computeMatch(m.events)
+            return (
+              <div key={m.id} className="pick-row">
+                <button className="pick" onClick={() => s.setActiveMatch(m.id)}>
                   <div>
                     <b>{m.opponent}</b> <span className="muted">{fmtDate(m.date)}</span>
                     <div className="muted">
-                      {st.setsWon.us}:{st.setsWon.them}
-                      {st.sets.length > 0 && ` (${st.sets.map((x) => `${x.us}:${x.them}`).join(', ')})`}
+                      {st.sets.length > 0 ? `სეტები: ${st.sets.map((x) => `${x.us}:${x.them}`).join(', ')}` : 'სეტი არ დაწყებულა'}
                       {st.finished ? ' · დასრულებული' : ' · მიმდინარე'}
                     </div>
                   </div>
-                  <div className="row">
-                    <button className="btn small" onClick={() => s.setActiveMatch(m.id)}>
-                      გახსნა
-                    </button>
-                    <button
-                      className="btn small danger"
-                      onClick={() => {
-                        if (confirm(`წავშალო მატჩი „${m.opponent}"? სტატისტიკაც წაიშლება.`)) s.deleteMatch(m.id)
-                      }}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+                  <span className={`res ${st.winner === 'us' ? 'win' : st.winner === 'them' ? 'loss' : ''}`}>
+                    {st.setsWon.us}:{st.setsWon.them}
+                  </span>
+                  <span className="chev">›</span>
+                </button>
+                <button
+                  className="btn danger trash"
+                  aria-label="მატჩის წაშლა"
+                  title="მატჩის წაშლა"
+                  onClick={() => {
+                    if (confirm(`წავშალო მატჩი „${m.opponent}"? სტატისტიკაც წაიშლება.`)) s.deleteMatch(m.id)
+                  }}
+                >
+                  🗑
+                </button>
+              </div>
+            )
+          })}
         </section>
       )}
     </div>
