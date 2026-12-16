@@ -252,7 +252,7 @@ describe('გათამაშების მიმდევრობა', () 
   it('მათი მოწოდება: მიღება → შეტევა → დაცვა/ბლოკი', () => {
     const ev = [start(false)]
     expect(phase(ev)).toBe('serveThem')
-    expect(ALLOWED.serveThem).toEqual({ points: ['oppError', 'errReception'], attempts: ['reception'] })
+    expect(ALLOWED.serveThem).toEqual({ points: ['oppError', 'errReception', 'oppPoint'], attempts: ['reception'] })
     ev.push(att('reception'))
     expect(phase(ev)).toBe('ourBall')
     expect(ALLOWED.ourBall.points).toContain('attack')
