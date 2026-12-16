@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react'
 import { formation } from '../domain/formations51'
 import { computeMatch, currentServerId, MAX_SUBS_PER_SET, validateSub, type MatchState, type SetState } from '../domain/match'
 import { allowedActions, courtPhase, rallyPhase } from '../domain/rally'
-import { isFrontRow, liberoSlot, slotAtZone, zoneOfSlot } from '../domain/rotation'
+import { isFrontRow, liberoSlot, zoneOfSlot } from '../domain/rotation'
 import { ATTEMPT_KINDS, SLOTS, SLOT_ROLE, type AttemptKind, type Match, type Player, type PointKind, type ReceptionRating, type Slot, type Slots, type Zone } from '../domain/types'
-import { ATTEMPT_NAME, KIND_NAME, RATING_HINT, RATING_NAME, ROLE_COLOR, ROLE_NAME, SLOT_NAME } from '../i18n/ka'
+import { ATTEMPT_NAME, KIND_NAME, RATING_HINT, RATING_NAME, ROLE_COLOR, ROLE_NAME } from '../i18n/ka'
 import { Court2D } from '../scene/Court2D'
 import { buildFigures } from '../scene/figures'
 import type { Mode } from '../scene/playback'
 import { useStore } from '../store/store'
+import { LineupEditor } from './LineupEditor'
 import { NoTeam, TeamPicker } from './TeamPicker'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
@@ -176,12 +177,9 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
   const prev = state.sets[state.sets.length - 1]
   const [slots, setSlots] = useState<Partial<Slots>>(() => prev?.starters ?? s.lineup)
   const [liberoId, setLiberoId] = useState<string | undefined>(() => prev?.liberoId ?? s.liberoId)
-  const [setterZone, setSetterZone] = useState<Zone>(1)
+  const [setterZone, setSetterZone] = useState<Zone>(s.startZone)
   const [weServe, setWeServe] = useState(true)
-  /** არასტანდარტული არჩევანი: სიებში ყველა მოთამაშე ჩანს, არა მხოლოდ შესაბამისი ამპლუის */
-  const [anyRole, setAnyRole] = useState(false)
 
-  const sorted = [...s.players].sort((a, b) => a.number - b.number)
   const chosen = SLOTS.map((slot) => slots[slot]).filter(Boolean) as string[]
   const complete = chosen.length === 6 && new Set(chosen).size === 6 && chosen.every((id) => s.players.some((p) => p.id === id))
   const liberoClash = liberoId !== undefined && chosen.includes(liberoId)
@@ -198,63 +196,15 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
     <div className="page">
       <section className="card">
         <h2>სეტი {state.sets.length + 1} — შემადგენლობა</h2>
-        <h3>გამთამაშებელი იწყებს ზონაში</h3>
-        <div className="row">
-          {([1, 2, 3, 4, 5, 6] as Zone[]).map((z) => (
-            <button key={z} className={z === setterZone ? 'btn active' : 'btn'} onClick={() => setSetterZone(z)}>
-              {z}
-            </button>
-          ))}
-        </div>
-
-        <h3>ვინ რომელ ზონაში იწყებს</h3>
-        <div className="lineup">
-          <div className="net">ბადე</div>
-          {([4, 3, 2, 5, 6, 1] as Zone[]).map((zone) => {
-            const slot = slotAtZone(zone, setterZone)
-            const role = SLOT_ROLE[slot]
-            // სტანდარტულად მხოლოდ ამ ამპლუის მოთამაშეები (და უკვე არჩეული, თუ სხვა ამპლუისაა)
-            const options = [
-              ...sorted.filter((p) => p.role === role),
-              ...sorted.filter((p) => p.role !== role && (anyRole || p.id === slots[slot])),
-            ]
-            return (
-              <label key={zone} className="zone-pick" style={{ borderColor: ROLE_COLOR[role] }}>
-                <span>
-                  <b>{zone}</b>
-                  {SLOT_NAME[slot]}
-                </span>
-                <select value={slots[slot] ?? ''} onChange={(e) => pick(slot, e.target.value)}>
-                  <option value="">—</option>
-                  {options.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.number} · {p.name}
-                      {p.role !== role ? ` (${ROLE_NAME[p.role]})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )
-          })}
-        </div>
-        <label className="field" style={{ marginTop: 10 }}>
-          <span>
-            <i className="dot" style={{ background: ROLE_COLOR.L }} />
-            ლიბერო
-          </span>
-          <select value={liberoId ?? ''} onChange={(e) => setLiberoId(e.target.value || undefined)}>
-            <option value="">ლიბეროს გარეშე</option>
-            {[...sorted.filter((p) => p.role === 'L'), ...sorted.filter((p) => p.role !== 'L' && (anyRole || p.id === liberoId))].map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.number} · {p.name}
-                {p.role !== 'L' ? ` (${ROLE_NAME[p.role]})` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className={anyRole ? 'btn small active' : 'btn small'} style={{ marginTop: 10 }} onClick={() => setAnyRole(!anyRole)}>
-          {anyRole ? '✓ ჩანს ყველა მოთამაშე' : '⇄ სხვა პოზიციის მოთამაშის არჩევა'}
-        </button>
+        <LineupEditor
+          players={s.players}
+          slots={slots}
+          liberoId={liberoId}
+          setterZone={setterZone}
+          onSetterZone={setSetterZone}
+          onPick={pick}
+          onLibero={setLiberoId}
+        />
         {liberoClash && <p className="error">ლიბერო სასტარტო ექვსეულში ვერ იქნება.</p>}
 
         <h3>პირველი მოწოდება</h3>

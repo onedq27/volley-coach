@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { SLOTS, SLOT_ROLE, type Match, type MatchEvent, type Player, type Role, type Slot } from '../domain/types'
+import { SLOTS, SLOT_ROLE, type Match, type MatchEvent, type Player, type Role, type Slot, type Zone } from '../domain/types'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 
@@ -11,6 +11,7 @@ export interface SavedTeam {
   players: Player[]
   lineup: Partial<Record<Slot, string>>
   liberoId?: string
+  startZone?: Zone
   matches: Match[]
 }
 
@@ -30,6 +31,9 @@ interface State {
   /** ნაგულისხმევი სასტარტო ექვსეული (ადგილი → მოთამაშე). */
   lineup: Partial<Record<Slot, string>>
   liberoId?: string
+  /** ნაგულისხმევად რომელ ზონაში იწყებს გამთამაშებელი */
+  startZone: Zone
+  setStartZone: (z: Zone) => void
   matches: Match[]
   activeMatchId?: string
 
@@ -71,6 +75,7 @@ const pack = (s: State): SavedTeam => ({
   players: s.players,
   lineup: s.lineup,
   liberoId: s.liberoId,
+  startZone: s.startZone,
   matches: s.matches,
 })
 const unpack = (t: SavedTeam) => ({
@@ -79,6 +84,7 @@ const unpack = (t: SavedTeam) => ({
   players: t.players,
   lineup: t.lineup,
   liberoId: t.liberoId,
+  startZone: t.startZone ?? (1 as Zone),
   matches: t.matches,
   activeMatchId: undefined,
 })
@@ -98,6 +104,7 @@ export const useStore = create<State>()(
           players: [],
           lineup: {},
           liberoId: undefined,
+          startZone: 1 as Zone,
           matches: [],
           activeMatchId: undefined,
         })),
@@ -112,11 +119,13 @@ export const useStore = create<State>()(
         set((s) => {
           const [next, ...rest] = s.others
           if (next) return { ...unpack(next), others: rest }
-          return { teamId: '', teamName: '', players: [], lineup: {}, liberoId: undefined, matches: [], activeMatchId: undefined }
+          return { teamId: '', teamName: '', players: [], lineup: {}, liberoId: undefined, startZone: 1 as Zone, matches: [], activeMatchId: undefined }
         }),
 
       players: [],
       lineup: {},
+      startZone: 1,
+      setStartZone: (z) => set({ startZone: z }),
       matches: [],
 
       addPlayer: (p) => set((s) => ({ players: [...s.players, { ...p, id: uid() }] })),

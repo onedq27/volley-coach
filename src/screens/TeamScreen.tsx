@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { SLOTS, SLOT_ROLE, type Role } from '../domain/types'
-import { ROLE_COLOR, ROLE_NAME, SLOT_NAME } from '../i18n/ka'
+import type { Role } from '../domain/types'
+import { ROLE_COLOR, ROLE_NAME } from '../i18n/ka'
 import { useStore } from '../store/store'
+import { LineupEditor } from './LineupEditor'
 
 const ROLES: Role[] = ['S', 'OH', 'MB', 'OPP', 'L']
 
@@ -215,40 +216,15 @@ export function TeamScreen() {
       <section className="card">
         <h2>სასტარტო ექვსეული (5-1)</h2>
         <p className="hint">ეს არის ნაგულისხმევი შემადგენლობა — მატჩში ყოველი სეტის წინ შეგიძლია შეცვალო.</p>
-        <div className="grid2">
-          {SLOTS.map((slot) => (
-            <label key={slot} className="field">
-              <span>
-                <i className="dot" style={{ background: ROLE_COLOR[SLOT_ROLE[slot]] }} />
-                {SLOT_NAME[slot]}
-              </span>
-              <select value={s.lineup[slot] ?? ''} onChange={(e) => s.setLineupSlot(slot, e.target.value || undefined)}>
-                <option value="">—</option>
-                {sorted
-                  .filter((p) => p.role !== 'L')
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.number} · {p.name} ({ROLE_NAME[p.role]})
-                    </option>
-                  ))}
-              </select>
-            </label>
-          ))}
-          <label className="field">
-            <span>
-              <i className="dot" style={{ background: ROLE_COLOR.L }} />
-              ლიბერო
-            </span>
-            <select value={s.liberoId ?? ''} onChange={(e) => s.setLibero(e.target.value || undefined)}>
-              <option value="">ლიბეროს გარეშე</option>
-              {sorted.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.number} · {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <LineupEditor
+          players={s.players}
+          slots={s.lineup}
+          liberoId={s.liberoId}
+          setterZone={s.startZone}
+          onSetterZone={s.setStartZone}
+          onPick={(slot, id) => s.setLineupSlot(slot, id || undefined)}
+          onLibero={s.setLibero}
+        />
       </section>
         </>
       )}
