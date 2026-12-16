@@ -70,7 +70,8 @@ export function TeamScreen() {
     setName('')
   }
 
-  const sorted = [...s.players].sort((a, b) => a.number - b.number)
+  // ერთნაირი პოზიციები ერთად (გამთამაშებლები, მიმღებები, ცენტრალურები, დიაგონალები, ლიბეროები), შიგნით — ნომრით
+  const sorted = [...s.players].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.number - b.number)
   const noTeam = s.teamId === ''
   const teams = [
     ...(noTeam ? [] : [{ id: s.teamId, name: s.teamName, players: s.players.length, matches: s.matches.length }]),
