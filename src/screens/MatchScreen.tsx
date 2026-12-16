@@ -476,7 +476,7 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
             </section>
             <section>
               <h3>ჩვენი ქულა</h3>
-              <div className="grid2">
+              <div className="grid2 four">
                 {(['attack', 'block', 'ace', 'oppError'] as PointKind[]).map((k) => kindBtn(k, 'good'))}
               </div>
             </section>
@@ -485,15 +485,17 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
               <div className="grid2">
                 {(['errServe', 'errReception', 'errAttack', 'attackBlocked', 'errOther', 'oppPoint'] as PointKind[]).map((k) => kindBtn(k, 'bad'))}
               </div>
-              <label className="check" style={{ marginTop: 10 }}>
-                <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />
-                ყველა ღილაკის ჩართვა (თუ მოქმედება გამოგრჩა)
-              </label>
             </section>
             <section>
-              <button className="btn" onClick={() => setSubOpen(true)}>
-                ⇄ ცვლილება ({set.subs.length}/{MAX_SUBS_PER_SET})
-              </button>
+              <div className="tools">
+                <button className="btn" onClick={() => setSubOpen(true)}>
+                  ⇄ ცვლილება ({set.subs.length}/{MAX_SUBS_PER_SET})
+                </button>
+                <label className="check" title="თუ მოქმედება გამოგრჩა და საჭირო ღილაკი ჩამქრალია">
+                  <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />
+                  ყველა ღილაკის ჩართვა
+                </label>
+              </div>
               {set.subs.length > 0 && (
                 <ul className="sublog">
                   {set.subs.map((r, i) => (
