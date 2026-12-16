@@ -865,7 +865,7 @@ select {
   }
   .split.live .panel {
     flex: 0 0 auto;
-    min-height: 392px;
+    min-height: calc(6 * var(--bh) + 128px);
     max-height: calc(100% - 170px);
   }
 }
@@ -873,5 +873,28 @@ select {
 @media (display-mode: standalone) and (max-width: 860px) {
   .tabs {
     padding-top: max(env(safe-area-inset-top), 34px);
+  }
+}
+
+/* ტელეფონი, მატჩი: დიდი, ადვილად დასაჭერი ღილაკები (სიმაღლე ეკრანის მიხედვით) */
+@media (max-width: 860px) {
+  .split.live {
+    --bh: clamp(46px, 7.4dvh, 70px);
+  }
+  .split.live .panel .btn.tall {
+    min-height: var(--bh);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .split.live .panel .grid2.four .btn.tall {
+    font-size: 13px;
+  }
+  .split.live .panel .court-pick .btn.tall,
+  .split.live .panel .rating .btn.tall {
+    min-height: calc(var(--bh) * 1.9);
+    font-size: 16px;
+  }
+  .split.live .tools .btn {
+    min-height: 40px;
   }
 }
