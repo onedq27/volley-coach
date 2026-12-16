@@ -83,10 +83,12 @@ const GROUPS: { name: string; color: string; cols: Col[] }[] = [
 export function StatsScreen() {
   const players = useStore((s) => s.players)
   const matches = useStore((s) => s.matches)
-  const [matchId, setMatchId] = useState<string>('all')
+  /** null — მატჩების სია; 'all' — სრული სტატისტიკა; სხვა — ერთი მატჩის id */
+  const [view, setView] = useState<string | null>(null)
   const [setIdx, setSetIdx] = useState<number | 'all'>('all')
 
-  const match = matches.find((m) => m.id === matchId)
+  const match = matches.find((m) => m.id === view)
+  const open = view === 'all' || match ? view : null
   const setCount = match ? computeMatch(match.events).sets.length : 0
 
   const stats = useMemo(() => {
@@ -99,12 +101,17 @@ export function StatsScreen() {
   const maxPoints = Math.max(1, ...rows.map((r) => r.points))
 
   const download = () => {
-    const blob = new Blob(['﻿' + statsToCsv(stats, players)], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob(['\uFEFF' + statsToCsv(stats, players)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `statistika-${match ? match.opponent : 'yvela'}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
+  }
+
+  const go = (v: string | null) => {
+    setView(v)
+    setSetIdx('all')
   }
 
   if (matches.length === 0) {
@@ -118,41 +125,72 @@ export function StatsScreen() {
     )
   }
 
+  if (open === null) {
+    const summaries = matches.map((m) => ({ m, st: computeMatch(m.events) }))
+    const won = summaries.filter((x) => x.st.winner === 'us').length
+    const lost = summaries.filter((x) => x.st.winner === 'them').length
+    const live = matches.length - won - lost
+    return (
+      <div className="page">
+        <section className="card">
+          <h2>სტატისტიკა</h2>
+          <button className="pick total" onClick={() => go('all')}>
+            <div>
+              <b>სრული სტატისტიკა</b>
+              <div className="muted">
+                ყველა მატჩი ერთად · {matches.length} მატჩი · მოგება {won}, წაგება {lost}
+                {live > 0 && `, დაუსრულებელი ${live}`}
+              </div>
+            </div>
+            <span className="chev">›</span>
+          </button>
+        </section>
+
+        <section className="card">
+          <h2>მატჩები</h2>
+          {summaries.map(({ m, st }) => (
+            <button key={m.id} className="pick" onClick={() => go(m.id)}>
+              <div>
+                <b>{m.opponent}</b> <span className="muted">{fmtDate(m.date)}</span>
+                <div className="muted">
+                  {st.sets.length > 0 ? `სეტები: ${st.sets.map((x) => `${x.us}:${x.them}`).join(', ')}` : 'სეტი არ დაწყებულა'}
+                </div>
+              </div>
+              <span className={`res ${st.winner === 'us' ? 'win' : st.winner === 'them' ? 'loss' : ''}`}>
+                {st.setsWon.us}:{st.setsWon.them}
+              </span>
+              <span className="chev">›</span>
+            </button>
+          ))}
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="page wide">
       <section className="card">
         <div className="row spread">
-          <h2>სტატისტიკა</h2>
+          <button className="btn small" onClick={() => go(null)}>
+            ← მატჩები
+          </button>
           <button className="btn small" disabled={rows.length === 0} onClick={download}>
             ⬇ CSV
           </button>
         </div>
-        <div className="row">
-          <select
-            value={matchId}
-            onChange={(e) => {
-              setMatchId(e.target.value)
-              setSetIdx('all')
-            }}
-          >
-            <option value="all">ყველა მატჩი</option>
-            {matches.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.opponent} · {fmtDate(m.date)}
-              </option>
+        <h2>{match ? `${match.opponent} · ${fmtDate(match.date)}` : `სრული სტატისტიკა · ${matches.length} მატჩი`}</h2>
+        {match && setCount > 0 && (
+          <div className="row">
+            <button className={setIdx === 'all' ? 'btn small primary' : 'btn small'} onClick={() => setSetIdx('all')}>
+              მთელი მატჩი
+            </button>
+            {Array.from({ length: setCount }, (_, i) => (
+              <button key={i} className={setIdx === i ? 'btn small primary' : 'btn small'} onClick={() => setSetIdx(i)}>
+                სეტი {i + 1}
+              </button>
             ))}
-          </select>
-          {match && setCount > 0 && (
-            <select value={setIdx} onChange={(e) => setSetIdx(e.target.value === 'all' ? 'all' : Number(e.target.value))}>
-              <option value="all">ყველა სეტი</option>
-              {Array.from({ length: setCount }, (_, i) => (
-                <option key={i} value={i}>
-                  სეტი {i + 1}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="tiles">
           <div>

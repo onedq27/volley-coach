@@ -723,3 +723,45 @@ select {
   border-radius: 14px;
   padding: 16px;
 }
+
+/* სტატისტიკა: მატჩების სია */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pick:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.pick > div {
+  flex: 1;
+  min-width: 0;
+}
+.pick.total {
+  border-color: #f6a021;
+  background: rgba(246, 160, 33, 0.1);
+}
+.pick .res {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pick .res.win {
+  color: #4ade80;
+}
+.pick .res.loss {
+  color: #f87171;
+}
+.pick .chev {
+  font-size: 22px;
+  opacity: 0.5;
+}
