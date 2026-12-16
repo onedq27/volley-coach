@@ -47,11 +47,11 @@ export interface Allowed {
 /** რა შეიძლება მოხდეს თითო მდგომარეობაში. */
 export const ALLOWED: Record<RallyPhase, Allowed> = {
   serveUs: { points: ['ace', 'errServe'], attempts: ['serve'] },
-  serveThem: { points: ['oppError', 'errReception', 'oppPoint'], attempts: ['reception'] },
+  serveThem: { points: ['oppError', 'errReception'], attempts: ['reception'] },
   ourBall: { points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError'], attempts: ['attack'] },
-  theirBall: { points: ['block', 'oppError', 'blockOut', 'oppPoint', 'errOther'], attempts: ['blockTouch', 'dig'] },
+  theirBall: { points: ['block', 'oppError', 'blockOut', 'errOther'], attempts: ['blockTouch', 'dig'] },
   afterBlockTouch: {
-    points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError', 'blockOut', 'oppPoint'],
+    points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError', 'blockOut'],
     attempts: ['dig', 'attack'],
   },
 }

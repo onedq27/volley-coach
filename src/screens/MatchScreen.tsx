@@ -430,8 +430,8 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
             </section>
             <section>
               <h3>მეტოქის ქულა</h3>
-              <div className="grid2 four">
-                {(['errServe', 'errReception', 'errAttack', 'attackBlocked', 'blockOut', 'oppPoint', 'errOther'] as PointKind[]).map((k) => kindBtn(k, 'bad'))}
+              <div className="grid2">
+                {(['errServe', 'errReception', 'errAttack', 'attackBlocked', 'blockOut', 'errOther'] as PointKind[]).map((k) => kindBtn(k, 'bad'))}
               </div>
             </section>
             <section>
