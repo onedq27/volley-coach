@@ -1181,3 +1181,27 @@ select {
   font-size: 19px;
   border-radius: 12px;
 }
+
+/* გუნდის არჩევა */
+.team-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.team-picker span {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.team-picker b {
+  font-size: 16px;
+}
+.team-picker select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}

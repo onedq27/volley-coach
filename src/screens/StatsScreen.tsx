@@ -3,6 +3,7 @@ import { computeMatch } from '../domain/match'
 import { attackEfficiency, computeStats, receptionAverage, serveTotal, type PlayerStats, mergeStats, statsToCsv } from '../domain/stats'
 import { ROLE_COLOR } from '../i18n/ka'
 import { useStore } from '../store/store'
+import { TeamPicker } from './TeamPicker'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
 
@@ -83,6 +84,7 @@ const GROUPS: { name: string; color: string; cols: Col[] }[] = [
 export function StatsScreen() {
   const players = useStore((s) => s.players)
   const matches = useStore((s) => s.matches)
+  const teamName = useStore((s) => s.teamName)
   /** null — მატჩების სია; 'all' — სრული სტატისტიკა; სხვა — ერთი მატჩის id */
   const [view, setView] = useState<string | null>(null)
   const [setIdx, setSetIdx] = useState<number | 'all'>('all')
@@ -118,6 +120,7 @@ export function StatsScreen() {
     return (
       <div className="page">
         <section className="card">
+          <TeamPicker />
           <h2>სტატისტიკა</h2>
           <p className="hint">ჯერ მატჩი არ ჩაწერილა. დაიწყე „მატჩი" ტაბიდან.</p>
         </section>
@@ -133,6 +136,7 @@ export function StatsScreen() {
     return (
       <div className="page">
         <section className="card">
+          <TeamPicker />
           <h2>სტატისტიკა</h2>
           <button className="pick total" onClick={() => go('all')}>
             <div>
@@ -178,7 +182,9 @@ export function StatsScreen() {
             ⬇ CSV
           </button>
         </div>
-        <h2>{match ? `${match.opponent} · ${fmtDate(match.date)}` : `სრული სტატისტიკა · ${matches.length} მატჩი`}</h2>
+        <h2>
+          {teamName}: {match ? `${match.opponent} · ${fmtDate(match.date)}` : `სრული სტატისტიკა · ${matches.length} მატჩი`}
+        </h2>
         {match && setCount > 0 && (
           <div className="row">
             <button className={setIdx === 'all' ? 'btn small primary' : 'btn small'} onClick={() => setSetIdx('all')}>

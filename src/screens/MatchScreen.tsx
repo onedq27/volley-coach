@@ -9,6 +9,7 @@ import { Court2D } from '../scene/Court2D'
 import { buildFigures } from '../scene/figures'
 import type { Mode } from '../scene/playback'
 import { useStore } from '../store/store'
+import { TeamPicker } from './TeamPicker'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
 
@@ -27,6 +28,7 @@ function MatchList() {
   return (
     <div className="page">
       <section className="card">
+        <TeamPicker />
         <h2>ახალი მატჩი</h2>
         {s.players.length < 6 && <p className="error">ჯერ „გუნდი" ტაბში დაამატე მინიმუმ 6 მოთამაშე.</p>}
         {s.players.length >= 6 && !ready && (

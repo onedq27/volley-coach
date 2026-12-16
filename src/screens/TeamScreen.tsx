@@ -22,11 +22,55 @@ export function TeamScreen() {
   }
 
   const sorted = [...s.players].sort((a, b) => a.number - b.number)
+  const teams = [{ id: s.teamId, name: s.teamName }, ...s.others].sort((a, b) => a.name.localeCompare(b.name, 'ka'))
+  const [newTeam, setNewTeam] = useState('')
 
   return (
     <div className="page">
       <section className="card">
-        <h2>მოთამაშეები</h2>
+        <h2>გუნდები</h2>
+        <div className="row">
+          {teams.map((t) => (
+            <button key={t.id} className={t.id === s.teamId ? 'btn active' : 'btn'} onClick={() => s.switchTeam(t.id)}>
+              {t.name}
+            </button>
+          ))}
+        </div>
+        <label className="field" style={{ marginTop: 12 }}>
+          <span>არჩეული გუნდის სახელი</span>
+          <div className="row" style={{ margin: 0 }}>
+            <input value={s.teamName} onChange={(e) => s.renameTeam(e.target.value)} style={{ flex: 1 }} />
+            <button
+              className="btn danger trash"
+              aria-label="გუნდის წაშლა"
+              title="გუნდის წაშლა"
+              onClick={() => {
+                if (confirm(`წავშალო გუნდი „${s.teamName}"? წაიშლება მისი მოთამაშეები, ${s.matches.length} მატჩი და სტატისტიკა.`)) s.deleteTeam()
+              }}
+            >
+              🗑
+            </button>
+          </div>
+        </label>
+        <h3>ახალი გუნდი</h3>
+        <div className="row">
+          <input placeholder="გუნდის სახელი" value={newTeam} onChange={(e) => setNewTeam(e.target.value)} style={{ flex: 1 }} />
+          <button
+            className="btn primary"
+            disabled={newTeam.trim() === ''}
+            onClick={() => {
+              s.addTeam(newTeam.trim())
+              setNewTeam('')
+            }}
+          >
+            დამატება
+          </button>
+        </div>
+        <p className="hint">თითო გუნდს თავისი მოთამაშეები, მატჩები და სტატისტიკა აქვს. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>
+      </section>
+
+      <section className="card">
+        <h2>მოთამაშეები — {s.teamName}</h2>
         {s.players.length === 0 && (
           <p className="hint">
             გუნდი ცარიელია. დაამატე მოთამაშეები ქვემოთ ან{' '}

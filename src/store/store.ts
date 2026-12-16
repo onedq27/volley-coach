@@ -4,7 +4,28 @@ import { SLOTS, SLOT_ROLE, type Match, type MatchEvent, type Player, type Role, 
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 
+/** არააქტიური გუნდი — შენახული მთლიანად: მოთამაშეები, ექვსეული და მისი მატჩები. */
+export interface SavedTeam {
+  id: string
+  name: string
+  players: Player[]
+  lineup: Partial<Record<Slot, string>>
+  liberoId?: string
+  matches: Match[]
+}
+
 interface State {
+  /** აქტიური გუნდი. players / lineup / liberoId / matches ყოველთვის მას ეკუთვნის. */
+  teamId: string
+  teamName: string
+  /** დანარჩენი გუნდები */
+  others: SavedTeam[]
+  addTeam: (name: string) => void
+  switchTeam: (id: string) => void
+  renameTeam: (name: string) => void
+  /** შლის აქტიურ გუნდს მის მატჩებთან ერთად; აქტიური ხდება სხვა გუნდი (ან ახალი ცარიელი). */
+  deleteTeam: () => void
+
   players: Player[]
   /** ნაგულისხმევი სასტარტო ექვსეული (ადგილი → მოთამაშე). */
   lineup: Partial<Record<Slot, string>>
@@ -40,9 +61,55 @@ const DEMO: [number, string, Role][] = [
   [14, 'ვახო', 'OPP'],
 ]
 
+const pack = (s: State): SavedTeam => ({
+  id: s.teamId,
+  name: s.teamName,
+  players: s.players,
+  lineup: s.lineup,
+  liberoId: s.liberoId,
+  matches: s.matches,
+})
+const unpack = (t: SavedTeam) => ({
+  teamId: t.id,
+  teamName: t.name,
+  players: t.players,
+  lineup: t.lineup,
+  liberoId: t.liberoId,
+  matches: t.matches,
+  activeMatchId: undefined,
+})
+
 export const useStore = create<State>()(
   persist(
     (set) => ({
+      teamId: 'main',
+      teamName: 'ჩემი გუნდი',
+      others: [],
+      addTeam: (name) =>
+        set((s) => ({
+          others: [...s.others, pack(s)],
+          teamId: uid(),
+          teamName: name,
+          players: [],
+          lineup: {},
+          liberoId: undefined,
+          matches: [],
+          activeMatchId: undefined,
+        })),
+      switchTeam: (id) =>
+        set((s) => {
+          const next = s.others.find((t) => t.id === id)
+          if (!next) return s
+          return { ...unpack(next), others: [...s.others.filter((t) => t.id !== id), pack(s)] }
+        }),
+      renameTeam: (name) => set({ teamName: name }),
+      deleteTeam: () =>
+        set((s) => {
+          const [next, ...rest] = s.others
+          if (next) return { ...unpack(next), others: rest }
+          return { teamId: uid(), teamName: 'ჩემი გუნდი', players: [], lineup: {}, liberoId: undefined, matches: [], activeMatchId: undefined }
+        }),
+
       players: [],
       lineup: {},
       matches: [],
