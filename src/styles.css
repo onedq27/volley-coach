@@ -498,8 +498,9 @@ select {
   padding-left: 7px;
   padding-right: 7px;
 }
+/* მხოლოდ „მოთამაშე" სვეტი; მეორე სათაურის რიგის პირველი უჯრა (შეტევა · ქულა) აქ არ შედის */
 .table.stats td:first-child,
-.table.stats th:first-child {
+.table.stats thead tr:first-child th:first-child {
   text-align: left;
   position: sticky;
   left: 0;
