@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { Point, Role } from '../domain/types'
 import { Human, heightOf, type Walk } from './Human'
@@ -134,7 +134,18 @@ function Label({ text, sub, color, height }: { text: string; sub?: string; color
 /** მაქსიმალური სისწრაფე მ/წმ. */
 const MAX_SPEED = 1.9
 
-function PlayerFigure({ fig, animate }: { fig: Figure; animate: boolean }) {
+function PlayerFigure({
+  fig,
+  animate,
+  dragging,
+  onGrab,
+}: {
+  fig: Figure
+  animate: boolean
+  /** მწვრთნელს ხელით უჭირავს — ფიგურა მყისიერად მიჰყვება თითს */
+  dragging?: boolean
+  onGrab?: (key: string) => void
+}) {
   const ref = useRef<THREE.Group>(null)
   const body = useRef<THREE.Group>(null)
   const walk = useRef<Walk>({ amp: 0, t: 0 })
@@ -150,11 +161,11 @@ function PlayerFigure({ fig, animate }: { fig: Figure; animate: boolean }) {
     const g = ref.current
     const b = body.current
     if (!g || !b) return
-    if (!animate) {
-      // ანიმაციის გარეშე: მოთამაშე პირდაპირ თავის ადგილზე დგას, სახით ბადისკენ
+    if (!animate || dragging) {
+      // ანიმაციის გარეშე ან ხელით გადათრევისას: მოთამაშე პირდაპირ თავის ადგილზეა, სახით ბადისკენ
       g.position.set(tx, 0, tz)
       b.rotation.y = 0
-      b.position.y = 0
+      b.position.y = dragging ? 0.18 : 0
       walk.current.amp = 0
       return
     }
@@ -196,8 +207,56 @@ function PlayerFigure({ fig, animate }: { fig: Figure; animate: boolean }) {
         <Human color={fig.color} number={fig.label} role={fig.role} look={fig.look ?? fig.key} walk={walk} />
       </group>
       <Label text={fig.label} sub={fig.sub} color={fig.color} height={1.98 * heightOf(fig.role)} />
+      {onGrab && (
+        // უხილავი „სახელური" — ფიგურაზე თითით ან მაუსით მოსაკიდებლად
+        <mesh
+          position={[0, 1.15, 0]}
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            onGrab(fig.key)
+          }}
+          onPointerOver={() => (document.body.style.cursor = 'grab')}
+          onPointerOut={() => (document.body.style.cursor = '')}
+        >
+          <cylinderGeometry args={[0.6, 0.6, 2.5, 12]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
     </group>
   )
+}
+
+/** გადათრევა: თითის/მაუსის წერტილი მოედნის სიბრტყეზე გადაგვყავს და ვატყობინებთ ახალ ადგილს. */
+function DragLayer({ dragKey, onMove, onEnd }: { dragKey: string; onMove: (key: string, pos: Point) => void; onEnd: () => void }) {
+  const { camera, gl } = useThree()
+  useEffect(() => {
+    const ray = new THREE.Raycaster()
+    const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+    const hit = new THREE.Vector3()
+    const move = (e: PointerEvent) => {
+      const r = gl.domElement.getBoundingClientRect()
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera)
+      if (!ray.ray.intersectPlane(ground, hit)) return
+      onMove(dragKey, {
+        x: THREE.MathUtils.clamp(hit.x + 4.5, -1.5, 10.5),
+        y: THREE.MathUtils.clamp(hit.z, 0.35, 11.5),
+      })
+    }
+    const end = () => {
+      document.body.style.cursor = ''
+      onEnd()
+    }
+    document.body.style.cursor = 'grabbing'
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+  }, [dragKey, camera, gl, onMove, onEnd])
+  return null
 }
 
 /** გადაადგილება: ვინ (key) საიდან სად მიდის. */
@@ -292,13 +351,18 @@ export function CourtScene({
   ballPath,
   moves,
   animate = true,
+  onMovePlayer,
 }: {
   figures: Figure[]
   ballPath?: BallPos[]
   moves?: Move[]
   /** false — მოთამაშეები და ბურთი მყისიერად დგებიან ადგილზე (მატჩის ეკრანი). */
   animate?: boolean
+  /** თუ გადაცემულია — მოთამაშეების ხელით გადათრევა შეიძლება (ტაქტიკის დაფა). */
+  onMovePlayer?: (key: string, pos: Point) => void
 }) {
+  const [dragKey, setDragKey] = useState<string | null>(null)
+  const endDrag = useCallback(() => setDragKey(null), [])
   return (
     <Canvas camera={{ position: [0, 12.5, 20], fov: 40 }} dpr={[1, 2]}>
       <color attach="background" args={['#0b1220']} />
@@ -309,10 +373,12 @@ export function CourtScene({
         <MoveArrow key={`${m.key}:${m.from.x},${m.from.y}:${m.to.x},${m.to.y}`} move={m} color={figures.find((f) => f.key === m.key)?.color ?? '#ffffff'} />
       ))}
       {figures.map((f) => (
-        <PlayerFigure key={f.key} fig={f} animate={animate} />
+        <PlayerFigure key={f.key} fig={f} animate={animate} dragging={dragKey === f.key} onGrab={onMovePlayer ? setDragKey : undefined} />
       ))}
       {ballPath && ballPath.length > 0 && <Ball path={ballPath} animate={animate} />}
+      {dragKey && onMovePlayer && <DragLayer dragKey={dragKey} onMove={onMovePlayer} onEnd={endDrag} />}
       <OrbitControls
+        enabled={!dragKey}
         target={[0, 0.5, 4.5]}
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={6}

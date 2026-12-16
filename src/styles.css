@@ -1044,3 +1044,10 @@ select {
     --bh: clamp(44px, 6.6dvh, 64px);
   }
 }
+
+/* ტაქტიკა: ხელით გადაადგილების შემდეგ სტანდარტულ წყობაზე დაბრუნება */
+.stage-reset {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+}
