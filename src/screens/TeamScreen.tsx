@@ -5,6 +5,34 @@ import { useStore } from '../store/store'
 
 const ROLES: Role[] = ['S', 'OH', 'MB', 'OPP', 'L']
 
+/**
+ * მოთამაშის ნომერი — რედაქტირებადი. ცვლილება ინახება ველიდან გასვლისას ან Enter-ზე;
+ * ცარიელი ან სხვა მოთამაშის მიერ დაკავებული ნომერი არ მიიღება და ძველი ბრუნდება.
+ */
+function NumberCell({ value, color, taken, onCommit }: { value: number; color: string; taken: (n: number) => boolean; onCommit: (n: number) => void }) {
+  const [text, setText] = useState<string | null>(null)
+  const n = text === null || text.trim() === '' ? NaN : Number(text)
+  const bad = text !== null && (!Number.isInteger(n) || n < 0 || taken(n))
+  const commit = () => {
+    if (text !== null && !bad && n !== value) onCommit(n)
+    setText(null)
+  }
+  return (
+    <input
+      className={bad ? 'num-edit bad' : 'num-edit'}
+      style={{ background: color }}
+      inputMode="numeric"
+      aria-label="ნომერი"
+      title={bad ? 'ეს ნომერი დაკავებულია ან არასწორია' : 'ნომრის შეცვლა'}
+      value={text ?? String(value)}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+    />
+  )
+}
+
 export function TeamScreen() {
   const s = useStore()
   const [number, setNumber] = useState('')
@@ -44,9 +72,8 @@ export function TeamScreen() {
               <div key={t.id} className="team-card current">
                 <span className="badge">✓ არჩეული</span>
                 <input aria-label="გუნდის სახელი" value={s.teamName} onChange={(e) => s.renameTeam(e.target.value)} />
-                <small>
-                  {t.players} მოთამაშე · {t.matches} მატჩი
-                </small>
+                <small>{t.players} მოთამაშე</small>
+                <small>{t.matches} მატჩი</small>
                 <button
                   className="btn danger trash"
                   aria-label="გუნდის წაშლა"
@@ -61,9 +88,8 @@ export function TeamScreen() {
             ) : (
               <button key={t.id} className="team-card" onClick={() => s.switchTeam(t.id)}>
                 <b>{t.name}</b>
-                <small>
-                  {t.players} მოთამაშე · {t.matches} მატჩი
-                </small>
+                <small>{t.players} მოთამაშე</small>
+                <small>{t.matches} მატჩი</small>
               </button>
             ),
           )}
@@ -118,9 +144,12 @@ export function TeamScreen() {
             {sorted.map((p) => (
               <tr key={p.id}>
                 <td>
-                  <span className="num" style={{ background: ROLE_COLOR[p.role] }}>
-                    {p.number}
-                  </span>
+                  <NumberCell
+                    value={p.number}
+                    color={ROLE_COLOR[p.role]}
+                    taken={(n) => s.players.some((x) => x.id !== p.id && x.number === n)}
+                    onCommit={(n) => s.updatePlayer(p.id, { number: n })}
+                  />
                 </td>
                 <td>
                   <input value={p.name} onChange={(e) => s.updatePlayer(p.id, { name: e.target.value })} />

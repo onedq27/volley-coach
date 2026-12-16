@@ -1286,3 +1286,51 @@ button.team-card.add:hover {
 button.team-card.add {
   min-height: 56px;
 }
+
+/* გუნდის ბარათები ერთი სიმაღლისაა — არჩეულის გადართვისას განლაგება არ ხტება */
+.team-card {
+  box-sizing: border-box;
+  height: 132px;
+  min-height: 0;
+  gap: 3px;
+  border-width: 2px;
+}
+.team-card b,
+.team-card.current input {
+  margin-bottom: 4px;
+}
+.team-card.current .badge {
+  margin-bottom: 2px;
+}
+button.team-card.add {
+  height: 64px;
+}
+.team-card.add.open {
+  gap: 8px;
+}
+/* რედაქტირებადი ნომერი */
+.num-edit {
+  width: 44px;
+  height: 34px;
+  padding: 0 2px;
+  text-align: center;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #0b1220;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+}
+.num-edit:focus {
+  outline: none;
+  border-color: #ffffff;
+}
+.num-edit.bad {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 2px var(--bad);
+}
+.table td input.num-edit {
+  width: 46px;
+  min-width: 0;
+  padding: 0 2px;
+}
