@@ -174,6 +174,8 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
   const [liberoId, setLiberoId] = useState<string | undefined>(() => prev?.liberoId ?? s.liberoId)
   const [setterZone, setSetterZone] = useState<Zone>(1)
   const [weServe, setWeServe] = useState(true)
+  /** არასტანდარტული არჩევანი: სიებში ყველა მოთამაშე ჩანს, არა მხოლოდ შესაბამისი ამპლუის */
+  const [anyRole, setAnyRole] = useState(false)
 
   const sorted = [...s.players].sort((a, b) => a.number - b.number)
   const chosen = SLOTS.map((slot) => slots[slot]).filter(Boolean) as string[]
@@ -207,8 +209,11 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
           {([4, 3, 2, 5, 6, 1] as Zone[]).map((zone) => {
             const slot = slotAtZone(zone, setterZone)
             const role = SLOT_ROLE[slot]
-            // ჯერ ამ ამპლუის მოთამაშეები, მერე დანარჩენები
-            const options = [...sorted.filter((p) => p.role === role), ...sorted.filter((p) => p.role !== role)]
+            // სტანდარტულად მხოლოდ ამ ამპლუის მოთამაშეები (და უკვე არჩეული, თუ სხვა ამპლუისაა)
+            const options = [
+              ...sorted.filter((p) => p.role === role),
+              ...sorted.filter((p) => p.role !== role && (anyRole || p.id === slots[slot])),
+            ]
             return (
               <label key={zone} className="zone-pick" style={{ borderColor: ROLE_COLOR[role] }}>
                 <span>
@@ -235,13 +240,17 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
           </span>
           <select value={liberoId ?? ''} onChange={(e) => setLiberoId(e.target.value || undefined)}>
             <option value="">ლიბეროს გარეშე</option>
-            {sorted.map((p) => (
+            {[...sorted.filter((p) => p.role === 'L'), ...sorted.filter((p) => p.role !== 'L' && (anyRole || p.id === liberoId))].map((p) => (
               <option key={p.id} value={p.id}>
                 {p.number} · {p.name}
+                {p.role !== 'L' ? ` (${ROLE_NAME[p.role]})` : ''}
               </option>
             ))}
           </select>
         </label>
+        <button className={anyRole ? 'btn small active' : 'btn small'} style={{ marginTop: 10 }} onClick={() => setAnyRole(!anyRole)}>
+          {anyRole ? '✓ ჩანს ყველა მოთამაშე' : '⇄ სხვა პოზიციის მოთამაშის არჩევა'}
+        </button>
         {liberoClash && <p className="error">ლიბერო სასტარტო ექვსეულში ვერ იქნება.</p>}
 
         <h3>პირველი მოწოდება</h3>
