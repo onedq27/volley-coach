@@ -929,3 +929,21 @@ select {
     padding-top: calc(max(env(safe-area-inset-top), 34px) + 10px);
   }
 }
+
+/* მატჩი: მოედნის ბრტყელი სქემა */
+.stage.flat {
+  background: #0b2a42;
+}
+.court2d {
+  position: absolute;
+  inset: 84px 12px 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 96px);
+}
+@media (max-width: 860px) {
+  .court2d {
+    inset: 50px 6px 6px;
+    width: calc(100% - 12px);
+    height: calc(100% - 56px);
+  }
+}

@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react'
 import { formation } from '../domain/formations51'
 import { computeMatch, currentServerId, MAX_SUBS_PER_SET, validateSub, type MatchState, type SetState } from '../domain/match'
 import { allowedActions, courtPhase, rallyPhase } from '../domain/rally'
-import { isFrontRow, liberoSlot, slotAtZone, zoneOfSlot } from '../domain/rotation'
+import { isFrontRow, liberoSlot, zoneOfSlot } from '../domain/rotation'
 import { ATTEMPT_KINDS, SLOTS, SLOT_ROLE, type AttemptKind, type Match, type Player, type PointKind, type ReceptionRating, type Slot, type Slots, type Zone } from '../domain/types'
 import { ATTEMPT_NAME, KIND_NAME, RATING_HINT, RATING_NAME, ROLE_COLOR, ROLE_NAME, SLOT_NAME } from '../i18n/ka'
-import { CourtScene } from '../scene/CourtScene'
+import { Court2D } from '../scene/Court2D'
 import { buildFigures } from '../scene/figures'
-import { ballPath, type Mode } from '../scene/playback'
+import type { Mode } from '../scene/playback'
 import { useStore } from '../store/store'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('ka-GE')
@@ -274,11 +274,6 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
   const mode: Mode = set.weServe ? 'serve' : 'receive'
   const phase = courtPhase(set)
 
-  const viewLib = set.liberoId ? liberoSlot(set.setterZone, mode === 'serve') : null
-  const playerInZone = (zone: Zone) => {
-    const slot = slotAtZone(zone, set.setterZone)
-    return byId.get(slot === viewLib ? set.liberoId! : set.slots[slot])
-  }
   const players: Partial<Record<Slot, Player>> = {}
   for (const slot of SLOTS) players[slot] = byId.get(set.slots[slot])
   const figures = buildFigures({
@@ -355,12 +350,8 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
 
   return (
     <div className="split live">
-      <div className="stage">
-        <CourtScene
-          figures={figures}
-          ballPath={ballPath(set.setterZone, phase, mode)}
-          animate={false}
-        />
+      <div className="stage flat">
+        <Court2D figures={figures} zoneOf={(key) => zoneOfSlot(key as Slot, set.setterZone)} />
         <div className="stage-badge">
           {mode === 'serve' ? `მოწოდება: ${server ? `${server.number} ${server.name}` : '?'}` : `მოწოდება: ${match.opponent}`}
         </div>
@@ -375,24 +366,6 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
               <span>{match.opponent}</span>
               <b>{set.them}</b>
             </div>
-          </div>
-        </div>
-        <div className="stage-zones">
-          <div className="zones">
-            <div className="net">ბადე</div>
-            {([4, 3, 2, 5, 6, 1] as Zone[]).map((z) => {
-              const p = playerInZone(z)
-              return (
-                <div key={z} className="zone" style={{ borderColor: ROLE_COLOR[p?.role ?? 'OH'] }}>
-                  <i>{z}</i>
-                  <b>
-                    {p?.number ?? '?'}
-                    {z === 1 && mode === 'serve' && ' 🏐'}
-                  </b>
-                  <span>{p?.name}</span>
-                </div>
-              )
-            })}
           </div>
         </div>
       </div>
