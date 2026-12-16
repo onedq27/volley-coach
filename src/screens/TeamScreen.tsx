@@ -89,8 +89,34 @@ export function TeamScreen() {
   return (
     <div className="page">
       <section className="card">
-        <h2>{noTeam ? 'შექმენი გუნდი' : 'გუნდები'}</h2>
-        {noTeam && <p className="hint" style={{ margin: '0 0 12px' }}>ჯერ გუნდი არ გყავს. დაარქვი სახელი და შემდეგ დაამატე მოთამაშეები.</p>}
+        <div className="row spread" style={{ marginTop: 0 }}>
+          <h2 style={{ margin: 0 }}>{noTeam ? 'შექმენი გუნდი' : 'გუნდები'}</h2>
+          {!noTeam && newTeam === null && (
+            <button className="btn small primary" onClick={() => setNewTeam('')}>
+              ＋ ახალი გუნდი
+            </button>
+          )}
+        </div>
+        {noTeam && <p className="hint" style={{ margin: '8px 0 0' }}>ჯერ გუნდი არ გყავს. დაარქვი სახელი და შემდეგ დაამატე მოთამაშეები.</p>}
+        {(newTeam !== null || noTeam) && (
+          <div className="team-new">
+            <input
+              autoFocus
+              placeholder="ახალი გუნდის სახელი"
+              value={newTeam ?? ''}
+              onChange={(e) => setNewTeam(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && createTeam()}
+            />
+            <button className="btn primary" disabled={!newTeam?.trim()} onClick={createTeam}>
+              შექმნა
+            </button>
+            {!noTeam && (
+              <button className="btn" onClick={() => setNewTeam(null)}>
+                გაუქმება
+              </button>
+            )}
+          </div>
+        )}
         <div className="teams">
           {teams.map((t) =>
             t.id === s.teamId ? (
@@ -118,33 +144,8 @@ export function TeamScreen() {
               </button>
             ),
           )}
-          {newTeam === null && !noTeam ? (
-            <button className="team-card add" onClick={() => setNewTeam('')}>
-              <b>＋ ახალი გუნდი</b>
-            </button>
-          ) : (
-            <div className="team-card add open">
-              <input
-                autoFocus
-                placeholder="ახალი გუნდის სახელი"
-                value={newTeam ?? ''}
-                onChange={(e) => setNewTeam(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && createTeam()}
-              />
-              <div className="row" style={{ margin: 0 }}>
-                <button className="btn primary" disabled={!newTeam?.trim()} onClick={createTeam}>
-                  შექმნა
-                </button>
-                {!noTeam && (
-                  <button className="btn" onClick={() => setNewTeam(null)}>
-                    გაუქმება
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
         </div>
-        {!noTeam && <p className="hint">არჩეული გუნდის სახელს პირდაპირ ბარათში ცვლი. მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს.</p>}
+        {!noTeam && <p className="hint">მატჩი და სტატისტიკა არჩეულ გუნდზე მუშაობს. სახელს პირდაპირ ბარათში ცვლი.</p>}
       </section>
       {!noTeam && (
         <>

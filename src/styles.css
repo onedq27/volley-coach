@@ -1481,3 +1481,35 @@ button.team-card.add {
 .set-chips .chip b.loss {
   color: #f87171;
 }
+
+/* ახალი გუნდის ფორმა — სათაურის ქვეშ, ერთ ხაზზე */
+.team-new {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(246, 160, 33, 0.08);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+}
+.team-new input {
+  flex: 1;
+  min-width: 0;
+}
+.teams {
+  margin-top: 12px;
+}
+.teams:empty {
+  display: none;
+}
+@media (max-width: 480px) {
+  .team-new {
+    flex-wrap: wrap;
+  }
+  .team-new input {
+    flex-basis: 100%;
+  }
+  .team-new .btn {
+    flex: 1;
+  }
+}
