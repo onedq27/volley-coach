@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { formation } from '../domain/formations51'
 import { computeMatch, currentServerId, MAX_SUBS_PER_SET, validateSub, type MatchState, type SetState } from '../domain/match'
 import { allowedActions, courtPhase, rallyPhase } from '../domain/rally'
-import { isFrontRow, liberoSlot, zoneOfSlot } from '../domain/rotation'
+import { isFrontRow, liberoSlot, slotAtZone, zoneOfSlot } from '../domain/rotation'
 import { ATTEMPT_KINDS, SLOTS, SLOT_ROLE, type AttemptKind, type Match, type Player, type PointKind, type ReceptionRating, type Slot, type Slots, type Zone } from '../domain/types'
 import { ATTEMPT_NAME, KIND_NAME, RATING_HINT, RATING_NAME, ROLE_COLOR, ROLE_NAME, SLOT_NAME } from '../i18n/ka'
 import { Court2D } from '../scene/Court2D'
@@ -192,40 +192,6 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
     <div className="page">
       <section className="card">
         <h2>სეტი {state.sets.length + 1} — შემადგენლობა</h2>
-        <div className="grid2">
-          {SLOTS.map((slot) => (
-            <label key={slot} className="field">
-              <span>
-                <i className="dot" style={{ background: ROLE_COLOR[SLOT_ROLE[slot]] }} />
-                {SLOT_NAME[slot]}
-              </span>
-              <select value={slots[slot] ?? ''} onChange={(e) => pick(slot, e.target.value)}>
-                <option value="">—</option>
-                {sorted.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.number} · {p.name} ({ROLE_NAME[p.role]})
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <label className="field">
-            <span>
-              <i className="dot" style={{ background: ROLE_COLOR.L }} />
-              ლიბერო
-            </span>
-            <select value={liberoId ?? ''} onChange={(e) => setLiberoId(e.target.value || undefined)}>
-              <option value="">ლიბეროს გარეშე</option>
-              {sorted.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.number} · {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {liberoClash && <p className="error">ლიბერო სასტარტო ექვსეულში ვერ იქნება.</p>}
-
         <h3>გამთამაშებელი იწყებს ზონაში</h3>
         <div className="row">
           {([1, 2, 3, 4, 5, 6] as Zone[]).map((z) => (
@@ -234,6 +200,49 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
             </button>
           ))}
         </div>
+
+        <h3>ვინ რომელ ზონაში იწყებს</h3>
+        <div className="lineup">
+          <div className="net">ბადე</div>
+          {([4, 3, 2, 5, 6, 1] as Zone[]).map((zone) => {
+            const slot = slotAtZone(zone, setterZone)
+            const role = SLOT_ROLE[slot]
+            // ჯერ ამ ამპლუის მოთამაშეები, მერე დანარჩენები
+            const options = [...sorted.filter((p) => p.role === role), ...sorted.filter((p) => p.role !== role)]
+            return (
+              <label key={zone} className="zone-pick" style={{ borderColor: ROLE_COLOR[role] }}>
+                <span>
+                  <b>{zone}</b>
+                  {SLOT_NAME[slot]}
+                </span>
+                <select value={slots[slot] ?? ''} onChange={(e) => pick(slot, e.target.value)}>
+                  <option value="">—</option>
+                  {options.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.number} · {p.name}
+                      {p.role !== role ? ` (${ROLE_NAME[p.role]})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
+          })}
+        </div>
+        <label className="field" style={{ marginTop: 10 }}>
+          <span>
+            <i className="dot" style={{ background: ROLE_COLOR.L }} />
+            ლიბერო
+          </span>
+          <select value={liberoId ?? ''} onChange={(e) => setLiberoId(e.target.value || undefined)}>
+            <option value="">ლიბეროს გარეშე</option>
+            {sorted.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.number} · {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {liberoClash && <p className="error">ლიბერო სასტარტო ექვსეულში ვერ იქნება.</p>}
 
         <h3>პირველი მოწოდება</h3>
         <div className="row">
