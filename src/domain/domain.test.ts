@@ -115,9 +115,13 @@ describe('5-1 განლაგებები', () => {
     const r1 = formation(1, 'attack')
     expect(r1.OPP.x).toBeLessThan(r1.MB1.x)
     expect(r1.OH1.x).toBeGreaterThan(r1.MB1.x)
-    // დაცვაში უკვე გაცვლილები არიან
+    // დაცვაშიც ასე რჩებიან: დიაგონალი მე-4-ში, წინა მიმღები მე-2-ში
     const d1 = formation(1, 'defense')
-    expect(d1.OPP.x).toBeGreaterThan(d1.OH1.x)
+    expect(d1.OPP.x).toBeLessThan(d1.MB1.x)
+    expect(d1.OH1.x).toBeGreaterThan(d1.MB1.x)
+    // სხვა როტაციაში დაცვაში დიაგონალი მარჯვნივაა
+    const d6 = formation(6, 'defense')
+    expect(d6.OPP.x).toBeGreaterThan(d6.MB2.x)
     // როტაციები 6 და 5: დიაგონალი წინა ხაზზეა და ჩვეულებრივად მარჯვნიდან უტევს
     for (const sz of [6, 5] as Zone[]) {
       const f = formation(sz, 'attack')

@@ -62,16 +62,25 @@ function attack(setterZone: Zone): Formation {
   })
 }
 
-/** საბაზისო დაცვა: სპეციალიზებული პოზიციები, წინა ხაზი ბლოკზე. */
+/**
+ * საბაზისო დაცვა: სპეციალიზებული პოზიციები, წინა ხაზი ბლოკზე.
+ * როტაცია 1 (გამთამაშებელი 1 ზონაში): წინა ხაზი არ იცვლება — დიაგონალი ბლოკავს მე-4 ზონაში,
+ * წინა მიმღები მე-2-ში, ისევე როგორც შეტევისას.
+ */
 function defense(setterZone: Zone): Formation {
+  const noSwitch = setterZone === 1
+  const LEFT = p(1.5, 0.6)
+  const RIGHT = p(7.5, 0.6)
   return byRole(setterZone, (role, front) => {
     switch (role) {
       case 'OH':
-        return front ? p(1.5, 0.6) : p(4.5, 7.8)
+        return front ? (noSwitch ? RIGHT : LEFT) : p(4.5, 7.8)
       case 'MB':
         return front ? p(4.5, 0.6) : p(1.5, 5.8)
+      case 'OPP':
+        return front ? (noSwitch ? LEFT : RIGHT) : p(7.5, 5.8)
       default:
-        return front ? p(7.5, 0.6) : p(7.5, 5.8)
+        return front ? RIGHT : p(7.5, 5.8)
     }
   })
 }
