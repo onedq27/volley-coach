@@ -136,7 +136,7 @@ export function TeamScreen() {
             <tr>
               <th>№</th>
               <th>სახელი</th>
-              <th>ამპლუა</th>
+              <th>პოზიცია</th>
               <th />
             </tr>
           </thead>
@@ -165,12 +165,14 @@ export function TeamScreen() {
                 </td>
                 <td>
                   <button
-                    className="btn small danger"
+                    className="btn danger trash small-trash"
+                    aria-label="მოთამაშის წაშლა"
+                    title="მოთამაშის წაშლა"
                     onClick={() => {
                       if (confirm(`წავშალო ${p.name}?`)) s.removePlayer(p.id)
                     }}
                   >
-                    ✕
+                    🗑
                   </button>
                 </td>
               </tr>
