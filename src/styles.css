@@ -1453,3 +1453,31 @@ button.team-card.add {
   color: var(--text);
   border: 1px solid var(--line);
 }
+
+/* სტატისტიკა: მატჩის ქვეშ სეტების ღილაკები */
+.match-stat {
+  margin-top: 8px;
+}
+.match-stat .pick {
+  margin-top: 0;
+}
+.set-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 4px 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+.set-chips .chip {
+  color: var(--text);
+}
+.set-chips .chip b {
+  font-variant-numeric: tabular-nums;
+}
+.set-chips .chip b.win {
+  color: #4ade80;
+}
+.set-chips .chip b.loss {
+  color: #f87171;
+}

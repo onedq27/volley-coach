@@ -92,7 +92,7 @@ export function StatsScreen() {
 
   const match = matches.find((m) => m.id === view)
   const open = view === 'all' || match ? view : null
-  const setCount = match ? computeMatch(match.events).sets.length : 0
+  const sets = match ? computeMatch(match.events).sets : []
 
   const stats = useMemo(() => {
     if (match) return computeStats(match.events, setIdx === 'all' ? undefined : setIdx)
@@ -156,18 +156,37 @@ export function StatsScreen() {
         <section className="card">
           <h2>მატჩები</h2>
           {summaries.map(({ m, st }) => (
-            <button key={m.id} className="pick" onClick={() => go(m.id)}>
-              <div>
-                <b>{m.opponent}</b> <span className="muted">{fmtDate(m.date)}</span>
-                <div className="muted">
-                  {st.sets.length > 0 ? `სეტები: ${st.sets.map((x) => `${x.us}:${x.them}`).join(', ')}` : 'სეტი არ დაწყებულა'}
+            <div key={m.id} className="match-stat">
+              <button className="pick" onClick={() => go(m.id)}>
+                <div>
+                  <b>{m.opponent}</b> <span className="muted">{fmtDate(m.date)}</span>
+                  <div className="muted">{st.sets.length > 0 ? 'მთელი მატჩის სტატისტიკა' : 'სეტი არ დაწყებულა'}</div>
                 </div>
-              </div>
-              <span className={`res ${st.winner === 'us' ? 'win' : st.winner === 'them' ? 'loss' : ''}`}>
-                {st.setsWon.us}:{st.setsWon.them}
-              </span>
-              <span className="chev">›</span>
-            </button>
+                <span className={`res ${st.winner === 'us' ? 'win' : st.winner === 'them' ? 'loss' : ''}`}>
+                  {st.setsWon.us}:{st.setsWon.them}
+                </span>
+                <span className="chev">›</span>
+              </button>
+              {st.sets.length > 0 && (
+                <div className="set-chips">
+                  {st.sets.map((x, i) => (
+                    <button
+                      key={i}
+                      className="chip"
+                      onClick={() => {
+                        setView(m.id)
+                        setSetIdx(i)
+                      }}
+                    >
+                      სეტი {i + 1}
+                      <b className={x.finished ? (x.winner === 'us' ? 'win' : 'loss') : ''}>
+                        {x.us}:{x.them}
+                      </b>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </section>
       </div>
@@ -188,14 +207,14 @@ export function StatsScreen() {
         <h2>
           {teamName}: {match ? `${match.opponent} · ${fmtDate(match.date)}` : `სრული სტატისტიკა · ${matches.length} მატჩი`}
         </h2>
-        {match && setCount > 0 && (
+        {match && sets.length > 0 && (
           <div className="row">
             <button className={setIdx === 'all' ? 'btn small primary' : 'btn small'} onClick={() => setSetIdx('all')}>
               მთელი მატჩი
             </button>
-            {Array.from({ length: setCount }, (_, i) => (
+            {sets.map((x, i) => (
               <button key={i} className={setIdx === i ? 'btn small primary' : 'btn small'} onClick={() => setSetIdx(i)}>
-                სეტი {i + 1}
+                სეტი {i + 1} · {x.us}:{x.them}
               </button>
             ))}
           </div>
