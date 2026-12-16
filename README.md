@@ -19,7 +19,3 @@ npm run deploy   # აწყობა და გამოქვეყნებ�
 ```
 
 სტეკი: Vite, React, TypeScript, three.js (@react-three/fiber), Zustand, Vitest.
-
-## ავტორობა
-
-აპის აიქონზე ფრენბურთის ბურთის ნახატი აღებულია [Twemoji](https://github.com/jdecked/twemoji)-დან (© Twitter, Inc. და კონტრიბუტორები), ლიცენზია [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
