@@ -33,6 +33,27 @@ function NumberCell({ value, color, taken, onCommit }: { value: number; color: s
   )
 }
 
+/** პოზიციის არჩევა ფერადი ღილაკებით — ერთი შეხებით, ჩამოსაშლელი სიის გარეშე. */
+function RoleChips({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
+  return (
+    <div className="chips" role="radiogroup" aria-label="პოზიცია">
+      {ROLES.map((r) => (
+        <button
+          key={r}
+          role="radio"
+          aria-checked={r === value}
+          className={r === value ? 'chip on' : 'chip'}
+          style={r === value ? { background: ROLE_COLOR[r], borderColor: ROLE_COLOR[r] } : undefined}
+          onClick={() => onChange(r)}
+        >
+          {r !== value && <i style={{ background: ROLE_COLOR[r] }} />}
+          {ROLE_NAME[r]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function TeamScreen() {
   const s = useStore()
   const [number, setNumber] = useState('')
@@ -137,88 +158,56 @@ export function TeamScreen() {
             .
           </p>
         )}
-        <table className="table">
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>სახელი</th>
-              <th>პოზიცია</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  <NumberCell
-                    value={p.number}
-                    color={ROLE_COLOR[p.role]}
-                    taken={(n) => s.players.some((x) => x.id !== p.id && x.number === n)}
-                    onCommit={(n) => s.updatePlayer(p.id, { number: n })}
-                  />
-                </td>
-                <td>
-                  <input value={p.name} onChange={(e) => s.updatePlayer(p.id, { name: e.target.value })} />
-                </td>
-                <td>
-                  <select value={p.role} onChange={(e) => s.updatePlayer(p.id, { role: e.target.value as Role })}>
-                    {ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {ROLE_NAME[r]}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <button
-                    className="btn danger trash small-trash"
-                    aria-label="მოთამაშის წაშლა"
-                    title="მოთამაშის წაშლა"
-                    onClick={() => {
-                      if (confirm(`წავშალო ${p.name}?`)) s.removePlayer(p.id)
-                    }}
-                  >
-                    🗑
-                  </button>
-                </td>
-              </tr>
-            ))}
-            <tr>
-              <td>
-                <input
-                  className="w-num"
-                  type="number"
-                  min={0}
-                  placeholder="№"
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
+        <div className="players">
+          {sorted.map((p) => (
+            <div key={p.id} className="player-card" style={{ borderLeftColor: ROLE_COLOR[p.role] }}>
+              <div className="top">
+                <NumberCell
+                  value={p.number}
+                  color={ROLE_COLOR[p.role]}
+                  taken={(n) => s.players.some((x) => x.id !== p.id && x.number === n)}
+                  onCommit={(n) => s.updatePlayer(p.id, { number: n })}
                 />
-              </td>
-              <td>
-                <input
-                  placeholder="სახელი"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && add()}
-                />
-              </td>
-              <td>
-                <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {ROLE_NAME[r]}
-                    </option>
-                  ))}
-                </select>
-              </td>
-              <td>
-                <button className="btn small primary" disabled={!canAdd} onClick={add}>
-                  +
+                <input aria-label="სახელი" value={p.name} onChange={(e) => s.updatePlayer(p.id, { name: e.target.value })} />
+                <button
+                  className="btn danger trash small-trash"
+                  aria-label="მოთამაშის წაშლა"
+                  title="მოთამაშის წაშლა"
+                  onClick={() => {
+                    if (confirm(`წავშალო ${p.name}?`)) s.removePlayer(p.id)
+                  }}
+                >
+                  🗑
                 </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+              <RoleChips value={p.role} onChange={(r) => s.updatePlayer(p.id, { role: r })} />
+            </div>
+          ))}
+          <div className="player-card new">
+            <b className="cap">＋ ახალი მოთამაშე</b>
+            <div className="top">
+              <input
+                className="num-edit plain"
+                inputMode="numeric"
+                placeholder="№"
+                aria-label="ნომერი"
+                value={number}
+                onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 3))}
+              />
+              <input
+                placeholder="სახელი"
+                aria-label="სახელი"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && add()}
+              />
+            </div>
+            <RoleChips value={role} onChange={setRole} />
+            <button className="btn primary" disabled={!canAdd} onClick={add}>
+              დამატება
+            </button>
+          </div>
+        </div>
         {numberTaken && number !== '' && <p className="error">ეს ნომერი უკვე დაკავებულია.</p>}
       </section>
 

@@ -1354,3 +1354,102 @@ button.team-card.add {
 .team-card.add.open .row .btn {
   flex: 1;
 }
+
+/* ღილაკ-ჩიპები: პოზიციის და გუნდის არჩევა ჩამოსაშლელი სიის ნაცვლად */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.chip:hover {
+  color: var(--text);
+}
+.chip.on {
+  color: #0b1220;
+  font-weight: 700;
+}
+.chip.on.team {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.team-picker {
+  align-items: flex-start;
+}
+.team-picker > span {
+  padding-top: 8px;
+}
+.team-picker .chips {
+  flex: 1;
+}
+.team-picker .chip {
+  font-size: 14px;
+  min-height: 36px;
+}
+
+/* მოთამაშეების ბარათები */
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+.player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 12px;
+}
+.player-card .top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.player-card .top input:not(.num-edit) {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.player-card .num-edit {
+  flex: none;
+  width: 46px;
+  height: 38px;
+}
+.player-card.new {
+  border-style: dashed;
+  border-color: #3b4c70;
+  background: none;
+}
+.player-card .cap {
+  font-size: 13px;
+  color: var(--muted);
+}
+.num-edit.plain {
+  background: #0f1728;
+  color: var(--text);
+  border: 1px solid var(--line);
+}

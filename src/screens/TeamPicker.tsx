@@ -8,20 +8,20 @@ export function TeamPicker() {
   const switchTeam = useStore((s) => s.switchTeam)
   const teams = [{ id: teamId, name: teamName }, ...others].sort((a, b) => a.name.localeCompare(b.name, 'ka'))
   return (
-    <label className="team-picker">
+    <div className="team-picker">
       <span>გუნდი</span>
       {others.length === 0 ? (
         <b>{teamName}</b>
       ) : (
-        <select value={teamId} onChange={(e) => switchTeam(e.target.value)}>
+        <div className="chips">
           {teams.map((t) => (
-            <option key={t.id} value={t.id}>
+            <button key={t.id} className={t.id === teamId ? 'chip on team' : 'chip'} onClick={() => t.id !== teamId && switchTeam(t.id)}>
               {t.name}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       )}
-    </label>
+    </div>
   )
 }
 
