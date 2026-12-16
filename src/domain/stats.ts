@@ -29,6 +29,8 @@ export interface PlayerStats {
   /** შეტევა მეტოქემ დაბლოკა და ქულა აიღო */
   attackBlocked: number
   errOther: number
+  /** მეტოქემ ამ მოთამაშის ბლოკიდან აუტში გაიტანა ბურთი (მეტოქის ქულა; შეცდომად არ ითვლება) */
+  blockOut: number
   errors: number
 }
 
@@ -42,7 +44,7 @@ export interface Stats {
   }
 }
 
-const NUM_KEYS = ['attack', 'attackInPlay', 'attackTotal', 'serve', 'reception', 'rec3', 'rec2', 'rec1', 'errReception', 'blockTouch', 'dig', 'block', 'ace', 'points', 'errServe', 'attackBlocked', 'errAttack', 'errOther', 'errors'] as const
+const NUM_KEYS = ['attack', 'attackInPlay', 'attackTotal', 'serve', 'reception', 'rec3', 'rec2', 'rec1', 'errReception', 'blockTouch', 'dig', 'block', 'ace', 'points', 'errServe', 'attackBlocked', 'errAttack', 'errOther', 'blockOut', 'errors'] as const
 
 const empty = (playerId: string): PlayerStats => ({
   playerId,
@@ -64,6 +66,7 @@ const empty = (playerId: string): PlayerStats => ({
   errAttack: 0,
   attackBlocked: 0,
   errOther: 0,
+  blockOut: 0,
   errors: 0,
 })
 
@@ -88,6 +91,11 @@ export function computeStats(events: MatchEvent[], setIndex?: number): Stats {
 
       if (e.kind === 'oppError') team.oppError++
       else if (e.kind === 'oppPoint') team.oppPoint++
+      else if (e.kind === 'blockOut') {
+        // მეტოქის მოგებული ქულაა და არა ჩვენი შეცდომა; ბლოკზე მდგომს ცალკე ეთვლება
+        team.oppPoint++
+        if (e.playerId) get(e.playerId).blockOut++
+      }
       else if (e.playerId) {
         const s = get(e.playerId)
         s[e.kind]++
@@ -150,13 +158,13 @@ export function mergeStats(list: Stats[]): Stats {
 
 export function statsToCsv(stats: Stats, players: Player[]): string {
   const byId = new Map(players.map((p) => [p.id, p]))
-  const header = ['ნომერი', 'სახელი', 'ქულები', 'შეტევა (ქულა)', 'შეტევები სულ', 'ეფექტურობა %', 'ბლოკი', 'ეისი', 'შეცდომები', 'მოწოდების შეცდ.', 'შეტევა ააცილა', 'სხვა შეცდ.', 'მიღება', 'ბლოკზე შეხება', 'დაცვა', 'მიღების შეცდ.', 'მიღების საშ. (0–3)', 'მოწოდებები სულ', 'შეტევა დაბლოკეს']
+  const header = ['ნომერი', 'სახელი', 'ქულები', 'შეტევა (ქულა)', 'შეტევები სულ', 'ეფექტურობა %', 'ბლოკი', 'ეისი', 'შეცდომები', 'მოწოდების შეცდ.', 'შეტევა ააცილა', 'სხვა შეცდ.', 'მიღება', 'ბლოკზე შეხება', 'დაცვა', 'მიღების შეცდ.', 'მიღების საშ. (0–3)', 'მოწოდებები სულ', 'შეტევა დაბლოკეს', 'ბლოკ-აუტი']
   const rows = [...stats.players]
     .sort((a, b) => b.points - a.points)
     .map((s) => {
       const p = byId.get(s.playerId)
       const name = (p?.name ?? '?').replace(/"/g, '""')
-      return [p?.number ?? '', `"${name}"`, s.points, s.attack, s.attackTotal, attackEfficiency(s) ?? '', s.block, s.ace, s.errors, s.errServe, s.errAttack, s.errOther, s.reception + s.errReception, s.blockTouch, s.dig, s.errReception, receptionAverage(s)?.toFixed(2) ?? '', serveTotal(s), s.attackBlocked].join(',')
+      return [p?.number ?? '', `"${name}"`, s.points, s.attack, s.attackTotal, attackEfficiency(s) ?? '', s.block, s.ace, s.errors, s.errServe, s.errAttack, s.errOther, s.reception + s.errReception, s.blockTouch, s.dig, s.errReception, receptionAverage(s)?.toFixed(2) ?? '', serveTotal(s), s.attackBlocked, s.blockOut].join(',')
     })
   return [header.join(','), ...rows].join('\n')
 }

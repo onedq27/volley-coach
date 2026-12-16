@@ -39,7 +39,7 @@ export type Phase = 'serveReceive' | 'attack' | 'defense' | 'serve'
 /** ჩვენი ქულის ტიპები */
 export const OUR_POINT_KINDS = ['attack', 'block', 'ace', 'oppError'] as const
 /** მეტოქის ქულის ტიპები */
-export const THEIR_POINT_KINDS = ['errServe', 'errAttack', 'attackBlocked', 'errReception', 'errOther', 'oppPoint'] as const
+export const THEIR_POINT_KINDS = ['errServe', 'errAttack', 'attackBlocked', 'errReception', 'errOther', 'blockOut', 'oppPoint'] as const
 export type PointKind = (typeof OUR_POINT_KINDS)[number] | (typeof THEIR_POINT_KINDS)[number]
 
 interface EventBase {

@@ -64,6 +64,7 @@ const GROUPS: { name: string; color: string; cols: Col[] }[] = [
     cols: [
       { label: 'ქულა', title: 'ბლოკით აღებული ქულები', value: (r) => r.block },
       { label: 'შეხება', title: 'ბლოკზე შეხება, თამაში გაგრძელდა', value: (r) => r.blockTouch },
+      { label: 'ბლ.-აუტი', title: 'ბლოკ-აუტი: მეტოქემ ამ მოთამაშის ბლოკიდან ბურთი აუტში გაიტანა (მეტოქის ქულა)', value: (r) => r.blockOut, neg: true },
     ],
   },
   {

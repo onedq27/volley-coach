@@ -49,9 +49,9 @@ export const ALLOWED: Record<RallyPhase, Allowed> = {
   serveUs: { points: ['ace', 'errServe'], attempts: ['serve'] },
   serveThem: { points: ['oppError', 'errReception', 'oppPoint'], attempts: ['reception'] },
   ourBall: { points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError'], attempts: ['attack'] },
-  theirBall: { points: ['block', 'oppError', 'oppPoint', 'errOther'], attempts: ['blockTouch', 'dig'] },
+  theirBall: { points: ['block', 'oppError', 'blockOut', 'oppPoint', 'errOther'], attempts: ['blockTouch', 'dig'] },
   afterBlockTouch: {
-    points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError', 'oppPoint'],
+    points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError', 'blockOut', 'oppPoint'],
     attempts: ['dig', 'attack'],
   },
 }

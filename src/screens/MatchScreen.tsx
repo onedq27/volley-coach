@@ -234,7 +234,7 @@ function SetSetup({ match, state }: { match: Match; state: MatchState }) {
 }
 
 /** ქულის ტიპები, რომლებსაც მოთამაშის არჩევა სჭირდება. */
-const NEEDS_PLAYER: PointKind[] = ['attack', 'block', 'errAttack', 'attackBlocked', 'errReception', 'errOther']
+const NEEDS_PLAYER: PointKind[] = ['attack', 'block', 'errAttack', 'attackBlocked', 'errReception', 'errOther', 'blockOut']
 
 /** მოქმედება, რომელიც მოთამაშის არჩევას ელოდება. */
 type Pending = { type: 'point'; kind: PointKind } | { type: 'attempt'; kind: AttemptKind }
@@ -298,7 +298,7 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
   }
 
   /** ბლოკი მხოლოდ წინა ხაზს შეუძლია — არჩევანში მხოლოდ ის სამი მოთამაშეა (მარცხნიდან მარჯვნივ). */
-  const frontOnly = pending?.kind === 'block' || pending?.kind === 'blockTouch'
+  const frontOnly = pending?.kind === 'block' || pending?.kind === 'blockTouch' || pending?.kind === 'blockOut'
   // არჩევანი დალაგებულია ისე, როგორც მოთამაშეები ამ მომენტში რეალურად დგანან (მაგ. დაცვის წყობაში):
   // ზემოთ წინა ხაზი, ქვემოთ უკანა, თითო ხაზში მარცხნიდან მარჯვნივ.
   const standing = formation(set.setterZone, courtPhase(set))
@@ -430,8 +430,8 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
             </section>
             <section>
               <h3>მეტოქის ქულა</h3>
-              <div className="grid2">
-                {(['errServe', 'errReception', 'errAttack', 'attackBlocked', 'errOther', 'oppPoint'] as PointKind[]).map((k) => kindBtn(k, 'bad'))}
+              <div className="grid2 four">
+                {(['errServe', 'errReception', 'errAttack', 'attackBlocked', 'blockOut', 'oppPoint', 'errOther'] as PointKind[]).map((k) => kindBtn(k, 'bad'))}
               </div>
             </section>
             <section>

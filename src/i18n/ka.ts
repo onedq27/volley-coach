@@ -78,5 +78,6 @@ export const KIND_NAME: Record<PointKind, string> = {
   attackBlocked: 'შეტევა დაბლოკეს',
   errReception: 'მიღების შეცდომა',
   errOther: 'სხვა შეცდომა',
-  oppPoint: 'მეტოქის ქულა',
+  blockOut: 'ბლოკ-აუტი',
+  oppPoint: 'მეტოქემ ჩააგდო',
 }

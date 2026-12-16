@@ -413,6 +413,25 @@ describe('სტატისტიკა', () => {
     expect(ALLOWED.theirBall.points).not.toContain('attackBlocked')
   })
 
+  it('ბლოკ-აუტი: მეტოქის ქულაა, ბლოკზე მდგომს ცალკე ეთვლება და შეცდომად არ ითვლება', () => {
+    const ev: MatchEvent[] = [
+      start(true, 1),
+      { type: 'attempt', kind: 'serve', playerId: 's' },
+      pt('blockOut', 'mb1'),
+      { type: 'attempt', kind: 'reception', playerId: 'oh1' },
+      pt('attack', 'oh1'),
+    ]
+    const set = computeMatch(ev).current!
+    expect([set.us, set.them]).toEqual([1, 1])
+    const st = computeStats(ev)
+    expect(st.players.find((p) => p.playerId === 'mb1')).toMatchObject({ blockOut: 1, errors: 0, points: 0 })
+    expect(st.team.oppPoint).toBe(1)
+    expect(ALLOWED.theirBall.points).toContain('blockOut')
+    expect(ALLOWED.afterBlockTouch.points).toContain('blockOut')
+    expect(ALLOWED.ourBall.points).not.toContain('blockOut')
+    expect(ALLOWED.serveThem.points).not.toContain('blockOut')
+  })
+
   it('გაერთიანება და CSV', () => {
     const merged = mergeStats([computeStats(events), computeStats(events)])
     expect(merged.team.us).toBe(10)
@@ -420,6 +439,6 @@ describe('სტატისტიკა', () => {
     const csv = statsToCsv(merged, [{ id: 'oh1', number: 7, name: 'გიორგი "გიო"', role: 'OH' }])
     const lines = csv.split('\n')
     expect(lines[0]).toContain('ქულები')
-    expect(lines[1]).toBe('7,"გიორგი ""გიო""",4,4,6,33,0,0,2,0,2,0,0,0,0,0,,0,0')
+    expect(lines[1]).toBe('7,"გიორგი ""გიო""",4,4,6,33,0,0,2,0,2,0,0,0,0,0,,0,0,0')
   })
 })
