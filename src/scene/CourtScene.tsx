@@ -346,6 +346,21 @@ function Ball({ path, animate }: { path: BallPos[]; animate: boolean }) {
   )
 }
 
+const TARGET = new THREE.Vector3(0, 0.5, 4.5)
+const VIEW = new THREE.Vector3(0, 12, 15.5)
+
+/** ვიწრო (ვერტიკალურ) ეკრანზე კამერა უკან იწევს, რომ მოედანი მთელი სიგანით ჩაეტიოს. */
+function FitCamera() {
+  const { camera, size } = useThree()
+  const aspect = size.width / size.height
+  useEffect(() => {
+    const dist = VIEW.length() * Math.max(1, 0.8 / aspect)
+    camera.position.copy(TARGET).addScaledVector(VIEW.clone().normalize(), dist)
+    camera.lookAt(TARGET)
+  }, [camera, aspect])
+  return null
+}
+
 export function CourtScene({
   figures,
   ballPath,
@@ -368,6 +383,7 @@ export function CourtScene({
       <color attach="background" args={['#0b1220']} />
       <ambientLight intensity={1.1} />
       <directionalLight position={[6, 14, 8]} intensity={1.6} />
+      <FitCamera />
       <Court />
       {moves?.map((m) => (
         <MoveArrow key={`${m.key}:${m.from.x},${m.from.y}:${m.to.x},${m.to.y}`} move={m} color={figures.find((f) => f.key === m.key)?.color ?? '#ffffff'} />
@@ -382,7 +398,7 @@ export function CourtScene({
         target={[0, 0.5, 4.5]}
         maxPolarAngle={Math.PI / 2 - 0.05}
         minDistance={6}
-        maxDistance={34}
+        maxDistance={80}
         enablePan={false}
       />
     </Canvas>

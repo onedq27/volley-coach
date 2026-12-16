@@ -1051,3 +1051,51 @@ select {
   left: 12px;
   bottom: 12px;
 }
+
+/* ტაქტიკა: მოედანი მთელ ეკრანზე */
+.stage.full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+}
+.stage-full {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: rgba(20, 29, 48, 0.92);
+}
+.stage-reset {
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stage-reset .btn:not(.primary):not(.active) {
+  background: rgba(20, 29, 48, 0.92);
+}
+.stage.full .stage-badge,
+.stage.full .stage-full {
+  top: calc(12px + env(safe-area-inset-top));
+}
+.stage.full .stage-reset {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+@media (display-mode: standalone) and (max-width: 860px) {
+  .stage.full .stage-badge,
+  .stage.full .stage-full {
+    top: calc(max(env(safe-area-inset-top), 34px) + 12px);
+  }
+}
+@media (max-width: 860px) {
+  .stage-full {
+    right: 6px;
+    top: 6px;
+  }
+  .stage:not(.full) .stage-badge {
+    max-width: calc(100% - 170px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

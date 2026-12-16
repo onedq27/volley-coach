@@ -13,6 +13,8 @@ export function TacticsScreen() {
   const [setterZone, setSetterZone] = useState<Zone>(1)
   const [mode, setMode] = useState<Mode>('receive')
   const [libero, setLibero] = useState(true)
+  /** მოედანი მთელ ეკრანზე (ახსნისთვის) */
+  const [full, setFull] = useState(false)
 
   const seq = SEQUENCES[mode]
   const { step, playing, toggle: togglePlay, goto, reset } = usePlayback(seq.length)
@@ -36,7 +38,7 @@ export function TacticsScreen() {
 
   return (
     <div className="split">
-      <div className="stage">
+      <div className={full ? 'stage full' : 'stage'}>
         <CourtScene
           figures={figures}
           ballPath={ballPath(setterZone, phase, mode)}
@@ -46,13 +48,51 @@ export function TacticsScreen() {
         <div className="stage-badge">
           როტაცია: გამთამაშებელი {setterZone} ზონაში · {PHASE_NAME[phase]}
         </div>
-        {isCustom && (
-          <div className="stage-reset">
+        <button className="btn stage-full" onClick={() => setFull(!full)}>
+          {full ? '✕ დახურვა' : '⛶ მთელ ეკრანზე'}
+        </button>
+        <div className="stage-reset">
+          {isCustom && (
             <button className="btn primary" onClick={clearCustom}>
               ↺ სტანდარტული წყობა
             </button>
-          </div>
-        )}
+          )}
+          {full && (
+            <>
+              <button
+                className="btn"
+                onClick={() => {
+                  setSetterZone(rotate(setterZone))
+                  clearCustom()
+                  reset()
+                }}
+              >
+                ⟳ როტაცია
+              </button>
+              {seq.map((p, i) => (
+                <button
+                  key={p}
+                  className={i === step ? 'btn active' : 'btn'}
+                  onClick={() => {
+                    clearCustom()
+                    goto(i)
+                  }}
+                >
+                  {PHASE_NAME[p]}
+                </button>
+              ))}
+              <button
+                className="btn"
+                onClick={() => {
+                  clearCustom()
+                  togglePlay()
+                }}
+              >
+                {playing ? '⏸' : '▶'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="panel">
