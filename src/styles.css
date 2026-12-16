@@ -898,3 +898,17 @@ select {
     min-height: 40px;
   }
 }
+
+/* მთავარ ეკრანზე დამატებული აპი (iPhone): 100% და dvh სტატუსის ზოლის სიმაღლით მოკლე გამოდის
+   და ქვემოთ ცარიელი ზოლი რჩება; vh აქ მთელი ეკრანია. */
+@media (display-mode: standalone) {
+  html {
+    min-height: calc(100% + env(safe-area-inset-top));
+  }
+  html,
+  body,
+  #root,
+  .app {
+    height: 100vh;
+  }
+}
