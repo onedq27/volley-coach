@@ -405,7 +405,7 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
           <>
             <section>
               <h3>თამაში გრძელდება</h3>
-              <div className="grid2">
+              <div className="grid2 four">
                 {ATTEMPT_KINDS.map((kind) => (
                   <button
                     key={kind}

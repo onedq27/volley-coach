@@ -888,7 +888,11 @@ select {
     font-weight: 600;
   }
   .split.live .panel .grid2.four .btn.tall {
-    font-size: 13px;
+    font-size: 14px;
+  }
+  /* „თამაში გრძელდება" ღილაკები ქულის ღილაკებზე ოდნავ დაბალია, რომ ბალანსი დაიცვას */
+  .split.live .panel .grid2.four .btn.tall.neutral {
+    min-height: calc(var(--bh) * 0.85);
   }
   .split.live .panel .court-pick .btn.tall,
   .split.live .panel .rating .btn.tall {
