@@ -3,7 +3,7 @@ import { formation } from '../domain/formations51'
 import { computeMatch, currentServerId, MAX_SUBS_PER_SET, validateSub, type MatchState, type SetState } from '../domain/match'
 import { allowedActions, courtPhase, rallyPhase } from '../domain/rally'
 import { isFrontRow, liberoSlot, zoneOfSlot } from '../domain/rotation'
-import { ATTEMPT_KINDS, SLOTS, SLOT_ROLE, type AttemptKind, type Match, type Player, type PointKind, type ReceptionRating, type Slot, type Slots, type Zone } from '../domain/types'
+import { ATTEMPT_KINDS, SLOTS, UNASSIGNED_ATTEMPTS, SLOT_ROLE, type AttemptKind, type Match, type Player, type PointKind, type ReceptionRating, type Slot, type Slots, type Zone } from '../domain/types'
 import { ATTEMPT_NAME, KIND_NAME, RATING_HINT, RATING_NAME, ROLE_COLOR, ROLE_NAME } from '../i18n/ka'
 import { Court2D } from '../scene/Court2D'
 import { buildFigures } from '../scene/figures'
@@ -414,6 +414,8 @@ function LiveSet({ match, set, byId }: { match: Match; set: SetState; byId: Map<
                     onClick={() => {
                       // მოწოდება ავტომატურად მომწოდებელს ეწერება
                       if (kind === 'serve') s.addEvent(match.id, { type: 'attempt', kind, playerId: serverId })
+                      // მარტივი ბურთი / გადაგდება — მოთამაშის არჩევის გარეშე
+                      else if (UNASSIGNED_ATTEMPTS.includes(kind)) s.addEvent(match.id, { type: 'attempt', kind })
                       else setPending({ type: 'attempt', kind })
                     }}
                   >

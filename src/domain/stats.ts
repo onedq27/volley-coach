@@ -105,6 +105,8 @@ export function computeStats(events: MatchEvent[], setIndex?: number): Stats {
       }
     }
     for (const a of set.attempts) {
+      // მარტივი ბურთი / გადაგდება მოთამაშის გარეშე იწერება და სტატისტიკაში არ ითვლება
+      if (!a.playerId || a.kind === 'freeBall' || a.kind === 'freeOver') continue
       const s = get(a.playerId)
       if (a.kind === 'attack') {
         s.attackInPlay++

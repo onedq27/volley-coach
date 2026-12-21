@@ -5,8 +5,8 @@ import type { AttemptKind, Phase, PointKind } from './types'
  * გათამაშების მდგომარეობა — რა მოხდა ბოლოს და, შესაბამისად, რა შეიძლება მოხდეს შემდეგ.
  *  serveUs         ჩვენი მოწოდება, მოწოდება ჯერ არ შესრულებულა
  *  serveThem       მეტოქის მოწოდება
- *  ourBall         ბურთი ჩვენთანაა (მიღების ან დაცვის შემდეგ) — ვუტევთ
- *  theirBall       ბურთი მეტოქესთანაა (ჩვენი მოწოდების ან შეტევის შემდეგ) — ვიცავთ
+ *  ourBall         ბურთი ჩვენთანაა (მიღების, დაცვის ან მარტივი ბურთის აღების შემდეგ) — ვუტევთ
+ *  theirBall       ბურთი მეტოქესთანაა (ჩვენი მოწოდების, შეტევის ან უბრალოდ გადაგდების შემდეგ) — ვიცავთ
  *  afterBlockTouch ჩვენი ბლოკი შეეხო ბურთს — თამაში ორივე მხარეს შეიძლება გაგრძელდეს
  */
 export type RallyPhase = 'serveUs' | 'serveThem' | 'ourBall' | 'theirBall' | 'afterBlockTouch'
@@ -17,9 +17,11 @@ export function rallyPhase(set: Pick<SetState, 'rally' | 'weServe'>): RallyPhase
   switch (last) {
     case 'serve':
     case 'attack':
+    case 'freeOver':
       return 'theirBall'
     case 'reception':
     case 'dig':
+    case 'freeBall':
       return 'ourBall'
     case 'blockTouch':
       return 'afterBlockTouch'
@@ -34,7 +36,8 @@ export function rallyPhase(set: Pick<SetState, 'rally' | 'weServe'>): RallyPhase
 export function courtPhase(set: Pick<SetState, 'rally' | 'weServe'>): Phase {
   const last = set.rally[set.rally.length - 1]
   if (!last) return set.weServe ? 'serve' : 'serveReceive'
-  return last === 'reception' ? 'attack' : 'defense'
+  // მარტივი ბურთის მიღების შემდეგ, მოწოდების მიღების მსგავსად, გუნდი შეტევის წყობაში გადადის
+  return last === 'reception' || last === 'freeBall' ? 'attack' : 'defense'
 }
 
 export interface Allowed {
@@ -48,11 +51,11 @@ export interface Allowed {
 export const ALLOWED: Record<RallyPhase, Allowed> = {
   serveUs: { points: ['ace', 'errServe'], attempts: ['serve'] },
   serveThem: { points: ['oppError', 'errReception'], attempts: ['reception'] },
-  ourBall: { points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError'], attempts: ['attack'] },
-  theirBall: { points: ['block', 'oppError', 'blockOut', 'oppPoint', 'errOther'], attempts: ['blockTouch', 'dig'] },
+  ourBall: { points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError'], attempts: ['attack', 'freeOver'] },
+  theirBall: { points: ['block', 'oppError', 'blockOut', 'oppPoint', 'errOther'], attempts: ['blockTouch', 'dig', 'freeBall'] },
   afterBlockTouch: {
     points: ['attack', 'errAttack', 'attackBlocked', 'errOther', 'oppError', 'blockOut', 'oppPoint'],
-    attempts: ['dig', 'attack'],
+    attempts: ['dig', 'attack', 'freeOver'],
   },
 }
 

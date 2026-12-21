@@ -68,8 +68,16 @@ export interface SubEvent extends EventBase {
 }
 
 /** მოქმედება, რომლის შემდეგაც თამაში გრძელდება (ქულა არ იწერება). */
-export const ATTEMPT_KINDS = ['serve', 'reception', 'attack', 'blockTouch', 'dig'] as const
+/**
+ * freeBall — მეტოქემ მარტივი (შეუტევავი) ბურთი გადმოგვიგდო და ავიღეთ.
+ * freeOver — ბურთი შეტევის გარეშე გადავუგდეთ მეტოქეს.
+ * ეს ორი მხოლოდ გათამაშების მსვლელობას აღწერს: მოთამაშე არ ეთითება და სტატისტიკაში არ ითვლება.
+ */
+export const ATTEMPT_KINDS = ['serve', 'reception', 'attack', 'blockTouch', 'dig', 'freeBall', 'freeOver'] as const
 export type AttemptKind = (typeof ATTEMPT_KINDS)[number]
+
+/** მოქმედებები მოთამაშის გარეშე — სტატისტიკაში არ ხვდება. */
+export const UNASSIGNED_ATTEMPTS: readonly AttemptKind[] = ['freeBall', 'freeOver']
 
 export type ReceptionRating = 1 | 2 | 3
 
@@ -78,7 +86,8 @@ export interface AttemptEvent extends EventBase {
   kind: AttemptKind
   /** მიღების შეფასება: 3 — იდეალური, 2 — კარგი, 1 — ცუდი. (შეცდომა ცალკე ქულაა: errReception.) */
   rating?: ReceptionRating
-  playerId: string
+  /** არ ეთითება მარტივ ბურთსა და გადაგდებაზე (UNASSIGNED_ATTEMPTS). */
+  playerId?: string
 }
 
 export type MatchEvent = SetStartEvent | PointEvent | SubEvent | AttemptEvent

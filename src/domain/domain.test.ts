@@ -5,7 +5,7 @@ import { overlapViolations } from './overlap'
 import { frontRowSlots, isFrontRow, liberoSlot, rotate, serverSlot, slotAtZone, zoneOfSlot } from './rotation'
 import { ALLOWED, courtPhase, rallyPhase } from './rally'
 import { attackEfficiency, computeStats, receptionAverage, serveTotal, mergeStats, statsToCsv } from './stats'
-import { SLOTS, type MatchEvent, type Phase, type Point, type PointKind, type Slots, type Zone } from './types'
+import { SLOTS, type AttemptKind, type MatchEvent, type Phase, type Point, type PointKind, type Slots, type Zone } from './types'
 
 const ZONES: Zone[] = [1, 2, 3, 4, 5, 6]
 const slots: Slots = { S: 's', OH1: 'oh1', MB1: 'mb1', OPP: 'opp', OH2: 'oh2', MB2: 'mb2' }
@@ -242,7 +242,7 @@ describe('ცვლილებები', () => {
 })
 
 describe('გათამაშების მიმდევრობა', () => {
-  const att = (kind: 'serve' | 'reception' | 'attack' | 'blockTouch' | 'dig', playerId = 'oh1'): MatchEvent => ({
+  const att = (kind: AttemptKind, playerId = 'oh1'): MatchEvent => ({
     type: 'attempt',
     kind,
     playerId,
@@ -277,7 +277,7 @@ describe('გათამაშების მიმდევრობა', () 
     expect(ALLOWED.serveUs).toEqual({ points: ['ace', 'errServe'], attempts: ['serve'] })
     ev.push(att('serve', 's'))
     expect(phase(ev)).toBe('theirBall')
-    expect(ALLOWED.theirBall.attempts).toEqual(['blockTouch', 'dig'])
+    expect(ALLOWED.theirBall.attempts).toEqual(['blockTouch', 'dig', 'freeBall'])
   })
 
   it('ქულის შემდეგ გათამაშება თავიდან იწყება; გაუქმება წინა მდგომარეობას აბრუნებს', () => {
@@ -296,6 +296,20 @@ describe('გათამაშების მიმდევრობა', () 
     expect(court([start(false), att('reception'), att('attack')])).toBe('defense')
     expect(court([start(false), att('reception'), att('attack'), att('dig')])).toBe('defense')
     expect(court([start(false), att('reception'), pt('attack', 'oh1')])).toBe('serve')
+  })
+
+  it('მარტივი ბურთი და გადაგდება: მოთამაშის გარეშე, სტატისტიკაში არ ითვლება', () => {
+    const free = (kind: 'freeBall' | 'freeOver'): MatchEvent => ({ type: 'attempt', kind })
+    const ev = [start(false), att('reception'), free('freeOver')]
+    expect(phase(ev)).toBe('theirBall')
+    ev.push(free('freeBall'))
+    expect(phase(ev)).toBe('ourBall')
+    expect(courtPhase(computeMatch(ev).current!)).toBe('attack')
+    ev.push(att('attack'), att('blockTouch', 'mb1'), free('freeOver'))
+    expect(phase(ev)).toBe('theirBall')
+    const st = computeStats(ev)
+    expect(st.players.map((p) => p.playerId).sort()).toEqual(['mb1', 'oh1'])
+    expect(st.players.find((p) => p.playerId === 'oh1')).toMatchObject({ attackTotal: 1, dig: 0, reception: 1 })
   })
 
   it('მოწოდებების ჯამი სტატისტიკაში', () => {

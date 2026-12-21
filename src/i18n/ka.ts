@@ -54,6 +54,8 @@ export const ATTEMPT_NAME: Record<AttemptKind, string> = {
   reception: 'მიღება',
   blockTouch: 'ბლოკზე შეხება',
   dig: 'დაცვა',
+  freeBall: 'მარტივი ბურთი',
+  freeOver: 'გადაგდება',
 }
 
 export const RATING_NAME: Record<ReceptionRating, string> = {
